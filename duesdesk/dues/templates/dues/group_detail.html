@@ -24,7 +24,7 @@
     </div>
   </div>
 
-  <div class="mt-5 flex flex-wrap items-center gap-2">
+  <div class="mt-5 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
     <a href="{% url 'payment_create' group.pk %}?period={{ period|urlencode }}" class="btn btn-primary">+ Record payment</a>
     {% if pro or not member_limit_reached %}
       <a href="{% url 'member_create' group.pk %}" class="btn btn-secondary">+ Add member</a>

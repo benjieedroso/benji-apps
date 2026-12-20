@@ -101,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.app_info',
                 'billing.context_processors.billing',
+                'config.context_processors.suite',
                 'localai.context_processors.local_ai',
             ],
         },
@@ -178,6 +179,7 @@ FREE_LEASE_LIMIT = int(os.environ.get('FREE_LEASE_LIMIT', '1'))
 FREE_PAYMENT_LIMIT = int(os.environ.get('FREE_PAYMENT_LIMIT', '6'))
 
 BILLING_PLAN = {'name': 'Pro', 'free_name': 'Free', 'price': '$4.99/mo', 'tagline': 'Protect your deposit and prove every payment.', 'free_features': ['1 lease', 'Up to 6 rent payments logged', 'Maintenance & issue log', 'Printable payment receipts'], 'pro_features': ['Unlimited leases & payments', 'Photo evidence for move-in / move-out condition', 'Printable Proof Pack (full tenancy record)', 'CSV export of your ledger']}
+SUITE_KEY = 'rentproof'
 
 
 # --- Local AI (offline; talks to a llama.cpp OpenAI-compatible server) ---

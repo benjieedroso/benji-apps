@@ -57,8 +57,9 @@ def _detail_url(recipient_pk, anchor=''):
     return reverse('recipient_detail', kwargs={'pk': recipient_pk}) + anchor
 
 
-@login_required
 def home(request):
+    if not request.user.is_authenticated:
+        return render(request, 'landing.html')
     user = request.user
     pro = is_pro_user(user)
     recipients = list(

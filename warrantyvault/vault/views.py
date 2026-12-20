@@ -23,8 +23,9 @@ def _owned_item(request, pk):
     return get_object_or_404(Item, pk=pk, owner=request.user)
 
 
-@login_required
 def home(request):
+    if not request.user.is_authenticated:
+        return render(request, 'landing.html')
     pro = is_pro_user(request.user)
     limit = _limit()
     items = list(Item.objects.filter(owner=request.user))

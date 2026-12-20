@@ -13,6 +13,12 @@ OncoSync (the existing clinical case app, separate repo) has been updated with t
 
 OncoSync: **Free** up to 10 cases per account, **Pro $19/mo** unlimited (see `C:\Users\benji\oncosync\README.md`).
 
+## Landing pages & mobile-first UI
+
+- Every app has a public **marketing landing page** at `/` for logged-out visitors (signed-in users still see their dashboard): hero + CTA, how-it-works steps, feature cards, Free vs Pro pricing, and a **"More tools from the suite"** section linking to the other four apps. The links use local ports (`8000`–`8004`) in development and `https://<app>.onrender.com` on Render, and can be overridden with `URL_ONCOSYNC`, `URL_WARRANTYVAULT`, `URL_RENTPROOF`, `URL_CARECIRCLE`, `URL_DUESDESK`.
+- OncoSync's landing lives at `cases/templates/cases/landing.html`; the other four at `templates/landing.html`.
+- **Mobile-first layout:** 16 px inputs (no iOS zoom), ≥44 px touch targets, full-width stacked primary actions on small screens, horizontally scrollable tables, and a thumb-reachable **fixed bottom navigation bar** (Home / primary Add action / Upgrade) on phones for all five apps. OncoSync keeps its existing bottom tab bar.
+
 ## Stack
 
 - Django 6.1.4, server-rendered templates, Tailwind CDN, Inter + DM Sans (no build step, no JS bundler).
@@ -98,15 +104,15 @@ Upgrade prompt; Pro users get the live panel. On Render `AI_ENABLED` is off by d
 ## Tests
 
 ```bash
-cd C:\Users\benji\apps\warrantyvault && python manage.py test    # 26 tests
-cd C:\Users\benji\apps\rentproof     && python manage.py test    # 26 tests
-cd C:\Users\benji\apps\carecircle    && python manage.py test    # 28 tests
-cd C:\Users\benji\apps\duesdesk      && python manage.py test    # 29 tests
+cd C:\Users\benji\apps\warrantyvault && python manage.py test    # 29 tests
+cd C:\Users\benji\apps\rentproof     && python manage.py test    # 29 tests
+cd C:\Users\benji\apps\carecircle    && python manage.py test    # 31 tests
+cd C:\Users\benji\apps\duesdesk      && python manage.py test    # 32 tests
 
 # OncoSync (needs a database; sqlite in-memory is enough for tests)
 cd C:\Users\benji\oncosync
 set DATABASE_URL=sqlite:///:memory:
-python manage.py test                                            # 18 tests
+python manage.py test                                            # 21 tests
 ```
 
 The suites cover auth, CRUD, every free-limit gate and Pro gate, demo upgrade/unlock, owner isolation, CSV exports, print views, upload gating, the offline AI panels/endpoints (Pro gate, streaming, graceful "not running" message) and (for OncoSync) webhook signature rejection.
@@ -121,6 +127,6 @@ The suites cover auth, CRUD, every free-limit gate and Pro gate, demo upgrade/un
 
 ## Deploy
 
-See **`DEPLOY.md`** (GitHub + Render Blueprint) and **`LAUNCH_GUIDE.md`** (Polar account, product, token, webhook, env vars).
+See **`HANDOVER.md`** (what you need to supply and the exact finish line), **`DEPLOY.md`** (GitHub + Render Blueprint) and **`LAUNCH_GUIDE.md`** (Polar account, product, token, webhook, env vars).
 
 > Not yet live: code, migrations, tests, Render Blueprints and docs are ready, but nothing has been pushed to GitHub, created on Render, or connected to a live Polar account yet. Those steps need the owner's GitHub / Render / Polar logins.

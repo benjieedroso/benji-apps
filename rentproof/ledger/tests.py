@@ -47,7 +47,9 @@ class RentProofTests(TestCase):
 
     def test_home_and_lease_creation(self):
         self.client.logout()
-        self.assertEqual(self.client.get(reverse('home')).status_code, 302)
+        anon = self.client.get(reverse('home'))
+        self.assertEqual(anon.status_code, 200)
+        self.assertContains(anon, 'Create free account')
         self.client.force_login(self.user)
         r = self.client.get(reverse('home'))
         self.assertContains(r, 'Start your tenancy paper trail')

@@ -101,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.app_info',
                 'billing.context_processors.billing',
+                'config.context_processors.suite',
                 'localai.context_processors.local_ai',
             ],
         },
@@ -177,6 +178,7 @@ POLAR_WEBHOOK_TOLERANCE = int(os.environ.get('POLAR_WEBHOOK_TOLERANCE', '300'))
 FREE_ITEM_LIMIT = int(os.environ.get('FREE_ITEM_LIMIT', '8'))
 
 BILLING_PLAN = {'name': 'Pro', 'free_name': 'Free', 'price': '$4.99/mo', 'tagline': 'Never lose money on a warranty or return window again.', 'free_features': ['Track up to 8 items', 'Warranty & return-window countdowns', 'Claim details (store, serial number, receipt reference)', 'Expiring-soon dashboard'], 'pro_features': ['Unlimited items', 'Receipt photo uploads stored with each item', 'CSV export of your whole vault', 'Priority email support']}
+SUITE_KEY = 'warrantyvault'
 
 
 # --- Local AI (offline; talks to a llama.cpp OpenAI-compatible server) ---

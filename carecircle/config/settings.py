@@ -101,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.app_info',
                 'billing.context_processors.billing',
+                'config.context_processors.suite',
                 'localai.context_processors.local_ai',
             ],
         },
@@ -178,6 +179,7 @@ FREE_RECIPIENT_LIMIT = int(os.environ.get('FREE_RECIPIENT_LIMIT', '1'))
 FREE_MED_LIMIT = int(os.environ.get('FREE_MED_LIMIT', '3'))
 
 BILLING_PLAN = {'name': 'Family Pro', 'free_name': 'Free', 'price': '$8.99/mo', 'tagline': 'Coordinate care across the whole family with confidence.', 'free_features': ['1 care recipient', 'Up to 3 active medications', 'Daily dose checklist & appointment calendar', 'Care notes log'], 'pro_features': ['Unlimited care recipients & medications', 'Invite family members to your circle', 'Printable doctor-visit summary', 'Full history of given and skipped doses']}
+SUITE_KEY = 'carecircle'
 
 
 # --- Local AI (offline; talks to a llama.cpp OpenAI-compatible server) ---

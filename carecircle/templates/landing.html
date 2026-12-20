@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}CareCircle - One shared place to coordinate family care{% endblock %}
+
+{% block content %}
+<section class="overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 px-5 py-10 text-white sm:px-10 sm:py-14">
+  <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-100">
+    <span aria-hidden="true">&#10084;</span> Free to start &middot; No card needed
+  </p>
+  <h1 class="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+    One shared checklist for the whole family.
+  </h1>
+  <p class="mt-4 max-w-xl text-base text-brand-100 sm:text-lg">
+    CareCircle keeps medications, daily dose check-offs, appointments and handoff notes in one calm place &mdash; so siblings and caregivers stop asking &ldquo;did Nanay take her meds yet?&rdquo;
+  </p>
+  <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+    <a href="{% url 'signup' %}" class="btn btn-lg w-full bg-white text-brand-900 hover:bg-brand-50 sm:w-auto">Create free account</a>
+    <a href="#pricing" class="btn btn-lg w-full border border-white/30 bg-white/10 text-white hover:bg-white/20 sm:w-auto">See pricing</a>
+  </div>
+  <ul class="mt-7 grid gap-2 text-sm text-brand-100 sm:grid-cols-3">
+    <li class="flex items-start gap-2"><span class="text-emerald-300" aria-hidden="true">&#10003;</span> 1 recipient &amp; 3 meds free</li>
+    <li class="flex items-start gap-2"><span class="text-emerald-300" aria-hidden="true">&#10003;</span> Daily dose checklist</li>
+    <li class="flex items-start gap-2"><span class="text-emerald-300" aria-hidden="true">&#10003;</span> Works great on your phone</li>
+  </ul>
+</section>
+
+<section class="mt-10">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">How it works</h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-3">
+    <div class="card p-5">
+      <span class="badge badge-brand">Step 1</span>
+      <h3 class="mt-3 font-display text-lg font-bold">Add the person you care for</h3>
+      <p class="mt-1 text-sm text-slate-600">Conditions, allergies, doctor and emergency contact &mdash; the things you need in a hurry.</p>
+    </div>
+    <div class="card p-5">
+      <span class="badge badge-brand">Step 2</span>
+      <h3 class="mt-3 font-display text-lg font-bold">List meds &amp; appointments</h3>
+      <p class="mt-1 text-sm text-slate-600">Dose, schedule, time of day and doctor visits, with questions to ask attached to each visit.</p>
+    </div>
+    <div class="card p-5">
+      <span class="badge badge-brand">Step 3</span>
+      <h3 class="mt-3 font-display text-lg font-bold">Check off &amp; hand off</h3>
+      <p class="mt-1 text-sm text-slate-600">Whoever gives the medicine ticks it off and leaves a short note for the next caregiver.</p>
+    </div>
+  </div>
+</section>
+
+<section class="mt-10">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Made for caregiving families</h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#128138;</p>
+      <h3 class="mt-2 font-display text-base font-bold">Daily dose checklist</h3>
+      <p class="mt-1 text-sm text-slate-600">Today's medicines with time of day, food notes and one-tap &ldquo;given&rdquo; or &ldquo;skipped&rdquo;.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#128197;</p>
+      <h3 class="mt-2 font-display text-base font-bold">Appointments</h3>
+      <p class="mt-1 text-sm text-slate-600">Upcoming check-ups with doctor, location and the questions to ask, so nothing is forgotten in the clinic.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#128221;</p>
+      <h3 class="mt-2 font-display text-base font-bold">Care notes &amp; handoff log</h3>
+      <p class="mt-1 text-sm text-slate-600">A quick note for the next shift: what she ate, how she slept, a new cough to watch.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#128101;</p>
+      <h3 class="mt-2 font-display text-base font-bold">Invite family <span class="badge badge-amber ml-1">Family Pro</span></h3>
+      <p class="mt-1 text-sm text-slate-600">Share the circle with a code so everyone sees the same checklist and notes.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#129534;</p>
+      <h3 class="mt-2 font-display text-base font-bold">Printable doctor summary <span class="badge badge-amber ml-1">Family Pro</span></h3>
+      <p class="mt-1 text-sm text-slate-600">A one-page summary of meds, conditions and recent notes to bring to the next check-up.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#10024;</p>
+      <h3 class="mt-2 font-display text-base font-bold">AI care briefing <span class="badge badge-amber ml-1">Family Pro</span></h3>
+      <p class="mt-1 text-sm text-slate-600">Turns today's meds, doses, appointments and notes into a short briefing &mdash; written offline on your computer, never used as medical advice.</p>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="mt-10 scroll-mt-20">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Simple pricing</h2>
+  <p class="mt-1 text-sm text-slate-500">Start free. Upgrade when the whole family needs to pitch in.</p>
+  <div class="mt-5 grid gap-4 lg:grid-cols-2">
+    <div class="card p-5 sm:p-6">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Free</p>
+      <p class="mt-2 font-display text-3xl font-extrabold">$0</p>
+      <ul class="mt-4 space-y-2 text-sm text-slate-700">
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> 1 care recipient</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Up to 3 active medications</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Daily dose checklist &amp; appointment calendar</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Care notes log</li>
+      </ul>
+      <a href="{% url 'signup' %}" class="btn btn-secondary btn-lg mt-5 w-full sm:w-auto">Start free</a>
+    </div>
+    <div class="card relative border-brand-200 p-5 ring-1 ring-brand-200 sm:p-6">
+      <span class="badge badge-brand absolute right-4 top-4">Best value</span>
+      <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">Family Pro</p>
+      <p class="mt-2 font-display text-3xl font-extrabold">$8.99<span class="text-base font-semibold text-slate-500">/mo</span></p>
+      <ul class="mt-4 space-y-2 text-sm text-slate-700">
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Unlimited care recipients &amp; medications</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Invite family members to your circle</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Printable doctor-visit summary</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Full dose history &amp; offline AI care briefing</li>
+      </ul>
+      <a href="{% url 'signup' %}" class="btn btn-primary btn-lg mt-5 w-full sm:w-auto">Create account &amp; go Pro</a>
+    </div>
+  </div>
+  <p class="mt-3 text-xs text-slate-500">Prices in USD. Checkout, invoices and any sales tax or VAT are handled by Polar as merchant of record.</p>
+</section>
+
+<section class="mt-10">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">More tools from the suite</h2>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {% for app in suite_apps %}{% if not app.current %}
+      <a href="{{ app.url }}" class="card block p-4 transition hover:border-brand-300 hover:shadow-md">
+        <p class="font-display font-bold text-slate-900">{{ app.name }}</p>
+        <p class="mt-1 text-xs text-slate-500">{{ app.tagline }}</p>
+        <span class="mt-3 inline-block text-xs font-semibold text-brand-700">Open {{ app.name }} &rarr;</span>
+      </a>
+    {% endif %}{% endfor %}
+  </div>
+</section>
+
+<section class="mt-10 rounded-2xl bg-brand-50 px-5 py-8 text-center sm:px-10">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight text-brand-900">Give the whole family peace of mind.</h2>
+  <p class="mx-auto mt-2 max-w-lg text-sm text-brand-800">Set up a care circle in two minutes. Free for one recipient and three medications.</p>
+  <a href="{% url 'signup' %}" class="btn btn-primary btn-lg mt-5 w-full sm:w-auto">Create free account</a>
+</section>
+{% endblock %}

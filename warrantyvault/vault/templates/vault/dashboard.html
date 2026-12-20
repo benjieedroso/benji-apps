@@ -7,7 +7,7 @@
     <h1 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Your vault</h1>
     <p class="mt-1 text-sm text-slate-500">Every receipt, warranty date and return window in one place.</p>
   </div>
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
     {% if pro %}
       <a href="{% url 'export_csv' %}" class="btn btn-secondary">Export CSV</a>
     {% else %}

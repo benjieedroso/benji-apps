@@ -101,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.app_info',
                 'billing.context_processors.billing',
+                'config.context_processors.suite',
                 'localai.context_processors.local_ai',
             ],
         },
@@ -178,6 +179,7 @@ FREE_GROUP_LIMIT = int(os.environ.get('FREE_GROUP_LIMIT', '1'))
 FREE_MEMBER_LIMIT = int(os.environ.get('FREE_MEMBER_LIMIT', '15'))
 
 BILLING_PLAN = {'name': 'Pro', 'free_name': 'Free', 'price': '$12/mo', 'tagline': 'Run dues and attendance like a well-organised treasurer.', 'free_features': ['1 group', 'Up to 15 members', 'Dues collection tracking per period', 'Outstanding balance list'], 'pro_features': ['Unlimited groups & members', 'Meeting attendance check-in', 'Printable member statements & group reports', 'CSV export of payments']}
+SUITE_KEY = 'duesdesk'
 
 
 # --- Local AI (offline; talks to a llama.cpp OpenAI-compatible server) ---

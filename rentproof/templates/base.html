@@ -69,6 +69,11 @@
     table.tbl td { padding: .7rem .75rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
     table.tbl tr:last-child td { border-bottom: 0; }
     .stat-value { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 1.65rem; line-height: 1.1; letter-spacing: -0.02em; }
+    @media (max-width: 640px) {
+      .form-input, select.form-input, textarea.form-input { font-size: 16px; }
+      .btn { min-height: 44px; }
+      .btn-sm { min-height: 36px; }
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -110,7 +115,7 @@
     {% endif %}
   </header>
 
-  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 sm:pt-8 sm:pb-24 md:pb-8">
     {% if messages %}
       <div class="no-print mb-5 space-y-2">
         {% for message in messages %}
@@ -124,6 +129,27 @@
   <footer class="no-print py-6 text-center text-xs text-slate-400">
     RentProof &middot; <a href="{% url 'billing:upgrade' %}" class="text-slate-400 hover:text-slate-600">Pricing</a>
   </footer>
+
+  {% if user.is_authenticated %}
+  <nav class="no-print fixed inset-x-0 bottom-0 z-30 border-t border-brand-800 bg-brand-900 text-white md:hidden" aria-label="Mobile navigation">
+    <div class="mx-auto flex max-w-md items-stretch justify-around px-2 pb-[env(safe-area-inset-bottom)]">
+      <a href="{% url 'home' %}" class="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium no-underline transition-colors {% if request.resolver_match.url_name == 'home' %}text-white{% else %}text-brand-200 hover:text-white{% endif %}">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Home</span>
+      </a>
+      <a href="{% url 'lease_create' %}" class="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium no-underline transition-colors {% if request.resolver_match.url_name == 'lease_create' %}text-white{% else %}text-brand-200 hover:text-white{% endif %}">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m8-8H4"/></svg>
+        </span>
+        <span>+ Lease</span>
+      </a>
+      <a href="{% url 'billing:upgrade' %}" class="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium no-underline transition-colors {% if billing.is_pro %}text-amber-300{% else %}text-brand-200 hover:text-white{% endif %}">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3z"/></svg>
+        <span>{% if billing.is_pro %}{{ billing.plan_name }}{% else %}Upgrade{% endif %}</span>
+      </a>
+    </div>
+  </nav>
+  {% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

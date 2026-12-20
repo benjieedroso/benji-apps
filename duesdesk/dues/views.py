@@ -130,8 +130,9 @@ def _meeting_stats(meetings, member_count):
     return meetings
 
 
-@login_required
 def home(request):
+    if not request.user.is_authenticated:
+        return render(request, 'landing.html')
     pro = is_pro_user(request.user)
     groups = list(Group.objects.filter(owner=request.user))
     for group in groups:

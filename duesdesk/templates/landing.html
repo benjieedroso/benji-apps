@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}DuesDesk - Collect club dues without the spreadsheet chase{% endblock %}
+
+{% block content %}
+<section class="overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 px-5 py-10 text-white sm:px-10 sm:py-14">
+  <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-100">
+    <span aria-hidden="true">&#128179;</span> Free to start &middot; No card needed
+  </p>
+  <h1 class="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+    Collect dues without the spreadsheet chase.
+  </h1>
+  <p class="mt-4 max-w-xl text-base text-brand-100 sm:text-lg">
+    DuesDesk is a simple treasurer's desk for clubs, churches, teams and associations &mdash; dues per period, who has paid, who still owes, meeting attendance and printable statements.
+  </p>
+  <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+    <a href="{% url 'signup' %}" class="btn btn-lg w-full bg-white text-brand-900 hover:bg-brand-50 sm:w-auto">Create free account</a>
+    <a href="#pricing" class="btn btn-lg w-full border border-white/30 bg-white/10 text-white hover:bg-white/20 sm:w-auto">See pricing</a>
+  </div>
+  <ul class="mt-7 grid gap-2 text-sm text-brand-100 sm:grid-cols-3">
+    <li class="flex items-start gap-2"><span class="text-emerald-300" aria-hidden="true">&#10003;</span> 1 group &amp; 15 members free</li>
+    <li class="flex items-start gap-2"><span class="text-emerald-300" aria-hidden="true">&#10003;</span> Balances per dues period</li>
+    <li class="flex items-start gap-2"><span class="text-emerald-300" aria-hidden="true">&#10003;</span> Works great on your phone</li>
+  </ul>
+</section>
+
+<section class="mt-10">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">How it works</h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-3">
+    <div class="card p-5">
+      <span class="badge badge-brand">Step 1</span>
+      <h3 class="mt-3 font-display text-lg font-bold">Set up your group</h3>
+      <p class="mt-1 text-sm text-slate-600">Name, currency, regular dues amount and cycle (monthly, quarterly, annual or one-time).</p>
+    </div>
+    <div class="card p-5">
+      <span class="badge badge-brand">Step 2</span>
+      <h3 class="mt-3 font-display text-lg font-bold">Record payments as they come</h3>
+      <p class="mt-1 text-sm text-slate-600">Cash, GCash or bank transfer &mdash; partial payments count too, and every member's balance updates instantly.</p>
+    </div>
+    <div class="card p-5">
+      <span class="badge badge-brand">Step 3</span>
+      <h3 class="mt-3 font-display text-lg font-bold">Follow up &amp; report</h3>
+      <p class="mt-1 text-sm text-slate-600">See who still owes for the period, print a member statement, and post a clean treasurer update.</p>
+    </div>
+  </div>
+</section>
+
+<section class="mt-10">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Everything a treasurer needs</h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#128176;</p>
+      <h3 class="mt-2 font-display text-base font-bold">Dues tracking per period</h3>
+      <p class="mt-1 text-sm text-slate-600">Regular dues, partial payments and outstanding balances for every member and every month or quarter.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#9989;</p>
+      <h3 class="mt-2 font-display text-base font-bold">Meeting attendance <span class="badge badge-amber ml-1">Pro</span></h3>
+      <p class="mt-1 text-sm text-slate-600">One-tap check-in for present, absent or excused, with attendance percentages per meeting.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#128196;</p>
+      <h3 class="mt-2 font-display text-base font-bold">Statements &amp; reports <span class="badge badge-amber ml-1">Pro</span></h3>
+      <p class="mt-1 text-sm text-slate-600">Printable member statements and a group report that looks like the treasurer actually enjoys paperwork.</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xl" aria-hidden="true">&#128202;</p>
+      <h3 class="mt-2 font-display text-base font-bold">CSV export <span class="badge badge-amber ml-1">Pro</span></h3>
+      <p class="mt-1 text-sm text-slate-600">Download payments and members for your annual audit or handover to the next treasurer.</p>
+    </div>
+    <div class="card p-5 sm:col-span-2 lg:col-span-2">
+      <p class="text-xl" aria-hidden="true">&#10024;</p>
+      <h3 class="mt-2 font-display text-base font-bold">AI reminders &amp; treasurer updates <span class="badge badge-amber ml-1">Pro</span></h3>
+      <p class="mt-1 text-sm text-slate-600">Drafts a friendly payment reminder for a member and a status update for the group chat using the real balances and attendance &mdash; written offline on your computer.</p>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="mt-10 scroll-mt-20">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Simple pricing</h2>
+  <p class="mt-1 text-sm text-slate-500">Start free. Upgrade when your group grows or you need statements and attendance.</p>
+  <div class="mt-5 grid gap-4 lg:grid-cols-2">
+    <div class="card p-5 sm:p-6">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Free</p>
+      <p class="mt-2 font-display text-3xl font-extrabold">$0</p>
+      <ul class="mt-4 space-y-2 text-sm text-slate-700">
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> 1 group</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Up to 15 members</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Dues collection tracking per period</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Outstanding balance list</li>
+      </ul>
+      <a href="{% url 'signup' %}" class="btn btn-secondary btn-lg mt-5 w-full sm:w-auto">Start free</a>
+    </div>
+    <div class="card relative border-brand-200 p-5 ring-1 ring-brand-200 sm:p-6">
+      <span class="badge badge-brand absolute right-4 top-4">Best value</span>
+      <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">Pro</p>
+      <p class="mt-2 font-display text-3xl font-extrabold">$12<span class="text-base font-semibold text-slate-500">/mo</span></p>
+      <ul class="mt-4 space-y-2 text-sm text-slate-700">
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Unlimited groups &amp; members</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Meeting attendance check-in</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> Printable member statements &amp; group reports</li>
+        <li class="flex gap-2"><span class="text-emerald-600" aria-hidden="true">&#10003;</span> CSV export &amp; offline AI reminder drafts</li>
+      </ul>
+      <a href="{% url 'signup' %}" class="btn btn-primary btn-lg mt-5 w-full sm:w-auto">Create account &amp; go Pro</a>
+    </div>
+  </div>
+  <p class="mt-3 text-xs text-slate-500">Prices in USD. Checkout, invoices and any sales tax or VAT are handled by Polar as merchant of record.</p>
+</section>
+
+<section class="mt-10">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">More tools from the suite</h2>
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {% for app in suite_apps %}{% if not app.current %}
+      <a href="{{ app.url }}" class="card block p-4 transition hover:border-brand-300 hover:shadow-md">
+        <p class="font-display font-bold text-slate-900">{{ app.name }}</p>
+        <p class="mt-1 text-xs text-slate-500">{{ app.tagline }}</p>
+        <span class="mt-3 inline-block text-xs font-semibold text-brand-700">Open {{ app.name }} &rarr;</span>
+      </a>
+    {% endif %}{% endfor %}
+  </div>
+</section>
+
+<section class="mt-10 rounded-2xl bg-brand-50 px-5 py-8 text-center sm:px-10">
+  <h2 class="font-display text-2xl font-extrabold tracking-tight text-brand-900">Retire the dues spreadsheet.</h2>
+  <p class="mx-auto mt-2 max-w-lg text-sm text-brand-800">Create your group and add members in a couple of minutes. Free for one group and fifteen members.</p>
+  <a href="{% url 'signup' %}" class="btn btn-primary btn-lg mt-5 w-full sm:w-auto">Create free account</a>
+</section>
+{% endblock %}

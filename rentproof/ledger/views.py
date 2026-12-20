@@ -44,8 +44,9 @@ def _owned_issue(request, pk):
     return get_object_or_404(Issue.objects.select_related('lease'), pk=pk, lease__owner=request.user)
 
 
-@login_required
 def home(request):
+    if not request.user.is_authenticated:
+        return render(request, 'landing.html')
     pro = is_pro_user(request.user)
     leases = list(
         Lease.objects.filter(owner=request.user)

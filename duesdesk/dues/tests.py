@@ -47,11 +47,14 @@ class DuesDeskTests(TestCase):
         data.update(kw)
         return data
 
-    def test_login_required(self):
+    def test_anonymous_home_shows_landing_and_private_pages_require_login(self):
         self.client.logout()
         r = self.client.get(reverse('home'))
-        self.assertEqual(r.status_code, 302)
-        self.assertIn('/accounts/login/', r['Location'])
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'Create free account')
+        private = self.client.get(reverse('billing:upgrade'))
+        self.assertEqual(private.status_code, 302)
+        self.assertIn('/accounts/login/', private['Location'])
 
     def test_create_group_member_payment_and_balances(self):
         r = self.client.get(reverse('home'))

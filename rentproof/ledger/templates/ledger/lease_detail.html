@@ -53,7 +53,7 @@
     </div>
   </div>
 
-  <div class="mt-5 flex flex-wrap items-center gap-2">
+  <div class="mt-5 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
     {% if payment_limit_reached %}
       <a href="{% url 'billing:upgrade' %}" class="btn btn-primary">Record payment <span class="badge bg-white/20 text-white">Pro</span></a>
     {% else %}
