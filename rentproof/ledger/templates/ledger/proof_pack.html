@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Proof Pack - {{ lease.label }}{% endblock %}
+
+{% block content %}
+<div class="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
+  <a href="{% url 'lease_detail' lease.pk %}" class="text-sm text-slate-500 hover:text-slate-800">&larr; Back to lease</a>
+  <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
+</div>
+
+<div class="mx-auto max-w-4xl space-y-6">
+  <div class="card p-6 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-brand-700">RentProof &middot; Tenancy Proof Pack</p>
+        <h1 class="mt-1 font-display text-3xl font-extrabold tracking-tight">{{ lease.label }}</h1>
+        {% if lease.address %}<p class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ lease.address }}</p>{% endif %}
+      </div>
+      <div class="text-right text-xs text-slate-500">
+        <p>Generated</p>
+        <p class="font-semibold text-slate-800">{{ generated_on|date:"F j, Y" }}</p>
+      </div>
+    </div>
+
+    <dl class="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tenant</dt><dd class="mt-0.5 text-slate-900">{{ request.user.get_full_name|default:request.user.username }}</dd></div>
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Landlord / agent</dt><dd class="mt-0.5 text-slate-900">{{ lease.landlord_name|default:"—" }}{% if lease.landlord_contact %} &middot; {{ lease.landlord_contact }}{% endif %}</dd></div>
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Move-in date</dt><dd class="mt-0.5 text-slate-900">{{ lease.move_in_date|date:"F j, Y" }}</dd></div>
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Move-out date</dt><dd class="mt-0.5 text-slate-900">{% if lease.move_out_date %}{{ lease.move_out_date|date:"F j, Y" }}{% else %}Still residing{% endif %}</dd></div>
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Monthly rent</dt><dd class="mt-0.5 text-slate-900">{{ lease.monthly_rent|floatformat:2 }}</dd></div>
+      <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Security deposit</dt><dd class="mt-0.5 text-slate-900">{{ lease.deposit_amount|floatformat:2 }}</dd></div>
+      {% if lease.notes %}
+        <div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Lease notes</dt><dd class="mt-0.5 whitespace-pre-line text-slate-900">{{ lease.notes }}</dd></div>
+      {% endif %}
+    </dl>
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">1. Payment ledger</h2>
+    {% if payments %}
+      <table class="tbl mt-3">
+        <thead>
+          <tr><th>Receipt no</th><th>Date paid</th><th>Period</th><th>Method / reference</th><th class="!text-right">Amount</th><th class="!text-right">Running total</th></tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td class="text-xs whitespace-nowrap">{{ p.receipt_no }}</td>
+              <td class="whitespace-nowrap">{{ p.paid_on|date:"M j, Y" }}</td>
+              <td>{{ p.period }}</td>
+              <td>{{ p.get_method_display }}{% if p.reference %}<br><span class="text-xs text-slate-500">Ref: {{ p.reference }}</span>{% endif %}</td>
+              <td class="text-right whitespace-nowrap font-semibold">{{ p.amount|floatformat:2 }}</td>
+              <td class="text-right whitespace-nowrap">{{ p.running_total|floatformat:2 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="4" class="text-right font-semibold">Total paid</td><td class="text-right font-bold whitespace-nowrap">{{ paid_total|floatformat:2 }}</td><td></td></tr>
+        </tfoot>
+      </table>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No payments logged.</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">2. Condition &amp; evidence log</h2>
+    {% if evidence %}
+      <ul class="mt-3 divide-y divide-slate-100 text-sm">
+        {% for e in evidence %}
+          <li class="py-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge badge-blue">{{ e.get_kind_display }}</span>
+              <strong class="text-slate-900">{{ e.title }}</strong>
+              <span class="text-xs text-slate-500">{{ e.taken_on|date:"F j, Y" }}</span>
+            </div>
+            {% if e.notes %}<p class="mt-1 whitespace-pre-line text-slate-600">{{ e.notes }}</p>{% endif %}
+            {% if e.photo %}<p class="mt-1 text-xs text-slate-500">Photo on file: {{ e.photo.name }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No evidence recorded.</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">3. Maintenance &amp; issue log</h2>
+    {% if issues %}
+      <ul class="mt-3 divide-y divide-slate-100 text-sm">
+        {% for issue in issues %}
+          <li class="py-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge {{ issue.badge_class }}">{{ issue.get_status_display }}</span>
+              <strong class="text-slate-900">{{ issue.title }}</strong>
+              <span class="text-xs text-slate-500">Reported {{ issue.reported_on|date:"F j, Y" }}{% if issue.resolved_on %} &middot; resolved {{ issue.resolved_on|date:"F j, Y" }}{% endif %}</span>
+            </div>
+            {% if issue.description %}<p class="mt-1 whitespace-pre-line text-slate-600">{{ issue.description }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No issues logged.</p>
+    {% endif %}
+  </div>
+
+  <p class="pb-4 text-center text-xs text-slate-400">Generated with RentProof on {{ generated_on|date:"F j, Y" }} from records entered by the tenant.</p>
+</div>
+{% endblock %}

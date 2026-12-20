@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - RentProof{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'lease_detail' lease.pk %}#evidence" class="text-sm text-slate-500 hover:text-slate-800">&larr; {{ lease.label }}</a>
+  <div class="mt-3 card p-5 sm:p-7">
+    <h1 class="font-display text-2xl font-bold">{{ title }}</h1>
+    <p class="mt-1 text-sm text-slate-500">Dated proof for {{ lease.label }}. Add photos of every room, chats with your landlord, or receipts for repairs you paid for.</p>
+
+    <form method="post" enctype="multipart/form-data" class="mt-6 space-y-5" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="{{ form.kind.id_for_label }}">Type of evidence</label>
+          {{ form.kind }}
+        </div>
+        <div>
+          <label class="label" for="{{ form.taken_on.id_for_label }}">Date *</label>
+          {{ form.taken_on }}
+          {% for e in form.taken_on.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="{{ form.title.id_for_label }}">Title *</label>
+          {{ form.title }}
+          {% for e in form.title.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="{{ form.notes.id_for_label }}">Description</label>
+          {{ form.notes }}
+        </div>
+        <div class="sm:col-span-2">
+          {% if form.photo %}
+            <label class="label" for="{{ form.photo.id_for_label }}">Photo <span class="badge badge-amber ml-1">Pro</span></label>
+            {{ form.photo }}
+            <p class="help">JPG, PNG or HEIC image. Date-stamped photos are the strongest evidence for deposit disputes.</p>
+            {% for e in form.photo.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+          {% else %}
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">
+              <span>Photo evidence is a <strong>Pro</strong> feature. Text records are saved on the Free plan.</span>
+              <a href="{% url 'billing:upgrade' %}" class="link">Upgrade &rarr;</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <a href="{% url 'lease_detail' lease.pk %}#evidence" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save evidence</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

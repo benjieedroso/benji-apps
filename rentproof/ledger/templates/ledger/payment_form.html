@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - RentProof{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'lease_detail' lease.pk %}" class="text-sm text-slate-500 hover:text-slate-800">&larr; {{ lease.label }}</a>
+  <div class="mt-3 card p-5 sm:p-7">
+    <h1 class="font-display text-2xl font-bold">{{ title }}</h1>
+    <p class="mt-1 text-sm text-slate-500">{{ lease.label }} &middot; monthly rent {{ lease.monthly_rent|floatformat:2 }}</p>
+
+    <form method="post" class="mt-6 space-y-5" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="{{ form.period.id_for_label }}">Period covered *</label>
+          {{ form.period }}
+          <p class="help">e.g. "March 2026", "March 2026 (partial)", "Deposit"</p>
+          {% for e in form.period.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.paid_on.id_for_label }}">Date paid *</label>
+          {{ form.paid_on }}
+          {% for e in form.paid_on.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.amount.id_for_label }}">Amount paid *</label>
+          {{ form.amount }}
+          {% for e in form.amount.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.due_date.id_for_label }}">Due date <span class="font-normal text-slate-400">(optional)</span></label>
+          {{ form.due_date }}
+        </div>
+        <div>
+          <label class="label" for="{{ form.method.id_for_label }}">Payment method</label>
+          {{ form.method }}
+        </div>
+        <div>
+          <label class="label" for="{{ form.reference.id_for_label }}">Reference no.</label>
+          {{ form.reference }}
+          <p class="help">This is what proves the payment if anyone questions it.</p>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="{{ form.notes.id_for_label }}">Notes</label>
+          {{ form.notes }}
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <a href="{% url 'lease_detail' lease.pk %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}My leases - RentProof{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">My leases</h1>
+    <p class="mt-1 text-sm text-slate-500">Every payment receipt, repair report and move-in photo &mdash; ready if you ever need to prove it.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="{% url 'lease_create' %}" class="btn btn-primary">+ New lease</a>
+  </div>
+</div>
+
+{% if not pro %}
+  <div class="mt-5 card px-4 py-3.5 sm:px-5">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="text-sm text-slate-600">
+        <strong class="text-slate-900">Free plan:</strong> {{ leases|length }} of {{ lease_limit }} lease used, up to 6 payments per lease.
+        {% if lease_limit_reached %}You've reached the lease limit.{% endif %}
+      </div>
+      <a href="{% url 'billing:upgrade' %}" class="link text-sm whitespace-nowrap">Upgrade to Pro for unlimited leases &rarr;</a>
+    </div>
+  </div>
+{% endif %}
+
+<div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+  <div class="card p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Active leases</p>
+    <p class="stat-value mt-1.5 text-slate-900">{{ active_count }}</p>
+    <p class="mt-1 text-xs text-slate-500">of {{ leases|length }} total</p>
+  </div>
+  <div class="card p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Rent paid (logged)</p>
+    <p class="stat-value mt-1.5 text-slate-900">{{ total_paid|floatformat:2 }}</p>
+    <p class="mt-1 text-xs text-slate-500">across all leases</p>
+  </div>
+  <div class="card p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Open issues</p>
+    <p class="stat-value mt-1.5 {% if open_issues %}text-rose-600{% else %}text-slate-900{% endif %}">{{ open_issues }}</p>
+    <p class="mt-1 text-xs text-slate-500">not yet resolved</p>
+  </div>
+  <div class="card p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Receipts on file</p>
+    <p class="stat-value mt-1.5 text-slate-900">{{ total_payments }}</p>
+    <p class="mt-1 text-xs text-slate-500">printable anytime</p>
+  </div>
+</div>
+
+<div class="mt-8">
+  {% if leases %}
+    <div class="grid gap-4 md:grid-cols-2">
+      {% for lease in leases %}
+        <div class="card flex flex-col p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                {% if lease.is_active %}
+                  <span class="badge badge-green">Active</span>
+                {% else %}
+                  <span class="badge badge-slate">Ended {{ lease.move_out_date|date:"M j, Y" }}</span>
+                {% endif %}
+                <span class="badge badge-brand">Since {{ lease.move_in_date|date:"M Y" }}</span>
+              </div>
+              <h2 class="mt-2 font-display text-lg font-bold text-slate-900 truncate">{{ lease.label }}</h2>
+              {% if lease.address %}<p class="mt-0.5 text-sm text-slate-500 line-clamp-2">{{ lease.address }}</p>{% endif %}
+            </div>
+            <a href="{% url 'lease_detail' lease.pk %}" class="btn btn-secondary btn-sm shrink-0">Open</a>
+          </div>
+
+          <dl class="mt-4 grid grid-cols-3 gap-3 rounded-xl bg-slate-50 px-3 py-3 text-sm">
+            <div>
+              <dt class="text-xs text-slate-500">Monthly rent</dt>
+              <dd class="mt-0.5 font-semibold text-slate-900">{{ lease.monthly_rent|floatformat:2 }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-slate-500">Paid so far</dt>
+              <dd class="mt-0.5 font-semibold text-slate-900">{{ lease.paid|floatformat:2 }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-slate-500">Open issues</dt>
+              <dd class="mt-0.5 font-semibold {% if lease.issues_open %}text-rose-600{% else %}text-slate-900{% endif %}">{{ lease.issues_open }}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <a href="{% url 'payment_create' lease.pk %}" class="btn btn-primary btn-sm">+ Record payment</a>
+            <a href="{% url 'evidence_create' lease.pk %}" class="btn btn-secondary btn-sm">+ Evidence</a>
+            <a href="{% url 'issue_create' lease.pk %}" class="btn btn-secondary btn-sm">+ Issue</a>
+            <span class="ml-auto text-xs text-slate-400">{{ lease.count }} payment{{ lease.count|pluralize }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card p-10 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-xl font-bold text-brand-700">R</div>
+      <h3 class="mt-4 font-display text-lg font-bold">Start your tenancy paper trail</h3>
+      <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">Add your current rental. Then log each payment as you make it &mdash; you'll get a numbered receipt instantly and a full record if there's ever a deposit dispute.</p>
+      <a href="{% url 'lease_create' %}" class="btn btn-primary mt-5">+ Add your lease</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

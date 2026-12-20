@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sign in - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto card p-6 sm:p-8">
+  <h1 class="font-display text-2xl font-bold">Welcome back</h1>
+  <p class="mt-1 text-sm text-slate-500">Sign in to your {{ APP_NAME }} account.</p>
+
+  {% if form.non_field_errors %}
+    <div class="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm px-3 py-2">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" class="mt-6 space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div>
+      <label class="label" for="id_username">Username</label>
+      <input class="form-input" type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" autocomplete="username" autofocus required>
+    </div>
+    <div>
+      <label class="label" for="id_password">Password</label>
+      <input class="form-input" type="password" name="password" id="id_password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn btn-primary w-full">Sign in</button>
+  </form>
+
+  <p class="mt-5 text-sm text-slate-600 text-center">
+    New to {{ APP_NAME }}? <a href="{% url 'signup' %}" class="font-semibold text-brand-700 hover:underline">Create a free account</a>
+  </p>
+</div>
+{% endblock %}

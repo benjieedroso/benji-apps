@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+{% block title %}{{ recipient.name }} - CareCircle{% endblock %}
+
+{% block content %}
+<a href="{% url 'home' %}" class="text-sm text-slate-500 hover:text-slate-800">&larr; All care circles</a>
+
+{% if not is_owner %}
+  <div class="mt-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+    You are a caregiver in <strong>{{ recipient.owner.username }}</strong>'s circle for {{ recipient.name }}. You can update medications, appointments and notes.
+  </div>
+{% endif %}
+
+{# ---------------- Header / profile ---------------- #}
+<div class="mt-3 card p-5 sm:p-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        {% if recipient.relationship %}<span class="badge badge-brand">{{ recipient.relationship }}</span>{% endif %}
+        {% if recipient.age is not None %}<span class="badge badge-slate">{{ recipient.age }} years old</span>{% endif %}
+        {% if recipient.blood_type %}<span class="badge badge-red">Blood type {{ recipient.blood_type }}</span>{% endif %}
+        <span class="badge badge-slate">Circle owner: {{ recipient.owner.username }}</span>
+      </div>
+      <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{{ recipient.name }}</h1>
+      {% if recipient.birth_date %}<p class="mt-1 text-sm text-slate-500">Born {{ recipient.birth_date|date:"F j, Y" }}</p>{% endif %}
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-2">
+      {% if pro %}
+        <a href="{% url 'summary_print' recipient.pk %}" class="btn btn-secondary btn-sm">Print doctor summary</a>
+      {% else %}
+        <a href="{% url 'billing:upgrade' %}" class="btn btn-secondary btn-sm">Doctor summary <span class="badge badge-amber">Pro</span></a>
+      {% endif %}
+      {% if is_owner %}
+        <a href="{% url 'recipient_edit' recipient.pk %}" class="btn btn-secondary btn-sm">Edit profile</a>
+        <form method="post" action="{% url 'recipient_delete' recipient.pk %}" class="m-0" onsubmit="return confirm('Delete {{ recipient.name|escapejs }} and ALL medications, appointments and notes?');">
+          {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-xl p-3.5 {% if recipient.allergies %}bg-rose-50 ring-1 ring-rose-200{% else %}bg-slate-50{% endif %}">
+      <p class="text-xs font-semibold uppercase tracking-wide {% if recipient.allergies %}text-rose-700{% else %}text-slate-500{% endif %}">Allergies</p>
+      <p class="mt-1 whitespace-pre-line text-sm font-medium text-slate-900">{{ recipient.allergies|default:"None recorded" }}</p>
+    </div>
+    <div class="rounded-xl bg-slate-50 p-3.5">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Conditions</p>
+      <p class="mt-1 whitespace-pre-line text-sm text-slate-800">{{ recipient.conditions|default:"None recorded" }}</p>
+    </div>
+    <div class="rounded-xl bg-slate-50 p-3.5">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Doctor</p>
+      <p class="mt-1 text-sm text-slate-800">{{ recipient.doctor_name|default:"&mdash;" }}</p>
+      {% if recipient.doctor_phone %}<p class="text-sm font-medium text-slate-900">{{ recipient.doctor_phone }}</p>{% endif %}
+    </div>
+    <div class="rounded-xl bg-slate-50 p-3.5">
+      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Emergency contact</p>
+      <p class="mt-1 whitespace-pre-line text-sm text-slate-800">{{ recipient.emergency_contact|default:"&mdash;" }}</p>
+      {% if recipient.pharmacy %}<p class="mt-1 text-xs text-slate-500">Pharmacy: {{ recipient.pharmacy }}</p>{% endif %}
+    </div>
+  </div>
+  {% if recipient.notes %}
+    <p class="mt-3 whitespace-pre-line text-sm text-slate-600"><strong class="text-slate-800">Notes:</strong> {{ recipient.notes }}</p>
+  {% endif %}
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  {# ================= MAIN COLUMN ================= #}
+  <div class="space-y-6 lg:col-span-2">
+
+    {# ----- Today's medication checklist ----- #}
+    <section id="today" class="card overflow-hidden">
+      <div class="border-b border-slate-100 bg-brand-50/60 px-5 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-lg font-bold">Today's medication checklist</h2>
+            <p class="text-xs text-slate-500">{{ today|date:"l, F j, Y" }}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-display text-lg font-extrabold text-brand-800">{{ given_today }} of {{ active_meds|length }} given</p>
+            <p class="text-xs text-slate-500">{{ done_today }} of {{ active_meds|length }} check-offs done</p>
+          </div>
+        </div>
+        <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white">
+          <div class="h-full rounded-full bg-brand-600 transition-all" style="width: {{ today_pct }}%"></div>
+        </div>
+      </div>
+
+      {% if active_meds %}
+        <ul class="divide-y divide-slate-100">
+          {% for med in active_meds %}
+            <li id="med-{{ med.pk }}" class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display text-base font-bold text-slate-900">{{ med.name }}</h3>
+                  {% if med.dose %}<span class="badge badge-slate">{{ med.dose }}</span>{% endif %}
+                  {% if med.today_state == 'given' %}
+                    <span class="badge badge-green">Given</span>
+                  {% elif med.today_state == 'skipped' %}
+                    <span class="badge badge-red">Skipped / held</span>
+                  {% else %}
+                    <span class="badge badge-amber">Due</span>
+                  {% endif %}
+                </div>
+                <p class="mt-1 text-sm text-slate-600">
+                  {% if med.time_of_day %}{{ med.time_of_day }}{% endif %}{% if med.time_of_day and med.frequency %} &middot; {% endif %}{% if med.frequency %}{{ med.frequency }}{% endif %}{% if med.with_food %} &middot; {{ med.get_with_food_display }}{% endif %}
+                </p>
+                {% if med.today_log %}
+                  <p class="mt-0.5 text-xs text-slate-400">
+                    Recorded {{ med.today_log.created_at|date:"g:i A" }}{% if med.today_log.recorded_by %} by {{ med.today_log.recorded_by.username }}{% endif %}
+                  </p>
+                {% endif %}
+              </div>
+              <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+                {% if med.today_state == 'pending' %}
+                  <form method="post" action="{% url 'dose_mark' med.pk %}" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="given"><button type="submit" class="btn btn-primary btn-sm">&#10003; Given</button></form>
+                  <form method="post" action="{% url 'dose_mark' med.pk %}" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="skip"><button type="submit" class="btn btn-secondary btn-sm">Skip</button></form>
+                {% elif med.today_state == 'given' %}
+                  <form method="post" action="{% url 'dose_mark' med.pk %}" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="clear"><button type="submit" class="btn btn-secondary btn-sm">Undo</button></form>
+                {% else %}
+                  <form method="post" action="{% url 'dose_mark' med.pk %}" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="given"><button type="submit" class="btn btn-secondary btn-sm">Mark given</button></form>
+                  <form method="post" action="{% url 'dose_mark' med.pk %}" class="m-0">{% csrf_token %}<input type="hidden" name="action" value="clear"><button type="submit" class="btn btn-secondary btn-sm">Undo</button></form>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="px-5 py-6 text-center text-sm text-slate-500">
+          No active medications yet. Add one below and it will show up here every day.
+        </div>
+      {% endif %}
+    </section>
+
+    {# ----- Appointments ----- #}
+    <section id="appointments" class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-display text-lg font-bold">Appointments</h2>
+        <a href="{% url 'appointment_create' recipient.pk %}" class="btn btn-secondary btn-sm">+ Schedule appointment</a>
+      </div>
+
+      {% if upcoming %}
+        <ul class="mt-4 space-y-3">
+          {% for appt in upcoming %}
+            <li class="flex gap-4 rounded-xl border border-slate-200 p-4">
+              <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-50 text-brand-800">
+                <span class="text-[10px] font-bold uppercase tracking-wider">{{ appt.starts_at|date:"M" }}</span>
+                <span class="font-display text-xl font-extrabold leading-none">{{ appt.starts_at|date:"j" }}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <h3 class="font-display text-base font-bold text-slate-900">{{ appt.title }}</h3>
+                  <a href="{% url 'appointment_edit' appt.pk %}" class="text-xs font-semibold text-brand-700 hover:underline">Edit / mark done</a>
+                </div>
+                <p class="mt-0.5 text-sm text-slate-600">{{ appt.starts_at|date:"D, M j, Y" }} at {{ appt.starts_at|date:"g:i A" }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">
+                  {% if appt.doctor %}{{ appt.doctor }}{% endif %}{% if appt.doctor and appt.location %} &middot; {% endif %}{% if appt.location %}{{ appt.location }}{% endif %}
+                </p>
+                {% if appt.notes %}<p class="mt-2 whitespace-pre-line rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">{{ appt.notes }}</p>{% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-3 text-sm text-slate-500">No upcoming appointments. Schedule the next check-up and keep the questions to ask attached to it.</p>
+      {% endif %}
+
+      {% if past_appointments %}
+        <details class="mt-4">
+          <summary class="cursor-pointer text-sm font-semibold text-slate-600 hover:text-slate-900">Past &amp; completed appointments ({{ past_appointments|length }})</summary>
+          <ul class="mt-3 space-y-2.5">
+            {% for appt in past_appointments %}
+              <li class="rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="badge {{ appt.badge_class }}">{{ appt.get_state_display|default:appt.state }}</span>
+                    <span class="text-sm font-semibold text-slate-800">{{ appt.title }}</span>
+                    <span class="text-xs text-slate-500">{{ appt.starts_at|date:"M j, Y" }}{% if appt.doctor %} &middot; {{ appt.doctor }}{% endif %}</span>
+                  </div>
+                  <a href="{% url 'appointment_edit' appt.pk %}" class="text-xs font-semibold text-brand-700 hover:underline">Edit</a>
+                </div>
+                {% if appt.outcome %}<p class="mt-2 whitespace-pre-line text-sm text-slate-600"><strong class="text-slate-800">Outcome:</strong> {{ appt.outcome }}</p>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+    </section>
+
+    {# ----- Care notes ----- #}
+    <section id="notes" class="card p-5">
+      <h2 class="font-display text-lg font-bold">Care notes &amp; handoff log</h2>
+      <p class="mt-0.5 text-sm text-slate-500">Leave a quick note for whoever takes the next shift.</p>
+
+      <form method="post" action="{% url 'note_create' recipient.pk %}" class="mt-4 rounded-xl bg-slate-50 p-3.5">
+        {% csrf_token %}
+        <div class="flex flex-col gap-2.5 sm:flex-row">
+          <div class="sm:w-44 sm:shrink-0">
+            <label class="sr-only" for="id_category">Category</label>
+            {{ note_form.category }}
+          </div>
+          <div class="flex-1">
+            <label class="sr-only" for="id_text">Note</label>
+            {{ note_form.text }}
+          </div>
+        </div>
+        <div class="mt-2.5 flex justify-end">
+          <button type="submit" class="btn btn-primary btn-sm">Post note</button>
+        </div>
+      </form>
+
+      {% if notes %}
+        <ul class="mt-4 space-y-3">
+          {% for note in notes %}
+            <li class="rounded-xl border border-slate-100 p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="badge {{ note.badge_class }}">{{ note.get_category_display }}</span>
+                  <span class="font-semibold text-slate-700">{{ note.author.username|default:"Removed user" }}</span>
+                  <span class="text-slate-400">{{ note.created_at|date:"M j, Y g:i A" }}</span>
+                </div>
+                {% if note.author_id == user.pk or is_owner %}
+                  <form method="post" action="{% url 'note_delete' note.pk %}" class="m-0" onsubmit="return confirm('Delete this note?');">
+                    {% csrf_token %}<button type="submit" class="text-xs font-semibold text-rose-600 hover:underline">Delete</button>
+                  </form>
+                {% endif %}
+              </div>
+              <p class="mt-1.5 whitespace-pre-line text-sm text-slate-700">{{ note.text }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-4 text-sm text-slate-500">No notes yet. A short handoff like &ldquo;Ate lunch, took morning meds, mild cough&rdquo; makes the next shift so much easier.</p>
+      {% endif %}
+    </section>
+
+    {# ----- Medications list ----- #}
+    <section id="medications" class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-lg font-bold">Medications</h2>
+          <p class="text-xs text-slate-500">{{ active_meds|length }} active{% if inactive_meds %} &middot; {{ inactive_meds|length }} stopped{% endif %}</p>
+        </div>
+        {% if med_limit_reached %}
+          <a href="{% url 'billing:upgrade' %}" class="btn btn-secondary btn-sm">+ Add medication <span class="badge badge-amber">Pro</span></a>
+        {% else %}
+          <a href="{% url 'med_create' recipient.pk %}" class="btn btn-secondary btn-sm">+ Add medication</a>
+        {% endif %}
+      </div>
+
+      {% if not pro and active_meds %}
+        <p class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          Free plan: <strong>{{ active_meds|length }} of {{ med_limit }}</strong> active medication slots used.
+          <a href="{% url 'billing:upgrade' %}" class="link">Upgrade for unlimited &rarr;</a>
+        </p>
+      {% endif %}
+
+      {% if active_meds or inactive_meds %}
+        <ul class="mt-4 divide-y divide-slate-100">
+          {% for med in active_meds %}
+            <li class="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between">
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-900">{{ med.name }} {% if med.dose %}<span class="font-normal text-slate-500">&middot; {{ med.dose }}</span>{% endif %}</p>
+                <p class="mt-0.5 text-sm text-slate-600">
+                  {% if med.frequency %}{{ med.frequency }}{% endif %}{% if med.frequency and med.time_of_day %} &middot; {% endif %}{% if med.time_of_day %}{{ med.time_of_day }}{% endif %}{% if med.with_food %} &middot; {{ med.get_with_food_display }}{% endif %}
+                </p>
+                <p class="mt-0.5 text-xs text-slate-500">{% if med.prescriber %}Prescribed by {{ med.prescriber }}{% endif %}{% if med.prescriber and med.notes %} &middot; {% endif %}{% if med.notes %}{{ med.notes }}{% endif %}</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <a href="{% url 'med_edit' med.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="post" action="{% url 'med_delete' med.pk %}" class="m-0" onsubmit="return confirm('Delete {{ med.name|escapejs }} and its dose history?');">
+                  {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+          {% for med in inactive_meds %}
+            <li class="flex flex-col gap-2 py-3 opacity-70 sm:flex-row sm:items-start sm:justify-between">
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-700">{{ med.name }} {% if med.dose %}<span class="font-normal text-slate-500">&middot; {{ med.dose }}</span>{% endif %} <span class="badge badge-slate ml-1">Stopped</span></p>
+                <p class="mt-0.5 text-xs text-slate-500">{% if med.frequency %}{{ med.frequency }}{% endif %}{% if med.notes %} &middot; {{ med.notes }}{% endif %}</p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <a href="{% url 'med_edit' med.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="post" action="{% url 'med_delete' med.pk %}" class="m-0" onsubmit="return confirm('Delete {{ med.name|escapejs }} and its dose history?');">
+                  {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-3 text-sm text-slate-500">No medications added yet. Add each medicine with its dose, schedule and whether it should be taken with food.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {# ================= SIDE COLUMN ================= #}
+  <div class="space-y-6">
+    <section id="circle" class="card p-5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-lg font-bold">Care circle</h2>
+        <span class="badge badge-slate">{{ memberships|length }} member{{ memberships|length|pluralize }}</span>
+      </div>
+      <ul class="mt-3 space-y-2">
+        {% for m in memberships %}
+          <li class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">{{ m.user.username|first|upper }}</span>
+              <span class="truncate text-sm font-medium text-slate-800">{{ m.user.username }}{% if m.user_id == user.pk %} <span class="text-xs font-normal text-slate-400">(you)</span>{% endif %}</span>
+            </div>
+            <div class="flex shrink-0 items-center gap-1.5">
+              <span class="badge {% if m.role == 'owner' %}badge-brand{% else %}badge-blue{% endif %}">{{ m.get_role_display }}</span>
+              {% if is_owner and m.role != 'owner' %}
+                <form method="post" action="{% url 'member_remove' m.pk %}" class="m-0" onsubmit="return confirm('Remove {{ m.user.username|escapejs }} from this circle?');">
+                  {% csrf_token %}<button type="submit" class="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if is_owner %}
+        <div class="mt-4 border-t border-slate-100 pt-4">
+          {% if can_invite %}
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Invite a family member</p>
+            <div class="mt-2 flex items-center gap-2">
+              <code id="invite-code" class="flex-1 rounded-lg border border-dashed border-brand-300 bg-brand-50 px-3 py-2 text-center font-mono text-lg font-bold tracking-widest text-brand-900">{{ recipient.invite_code }}</code>
+              <button type="button" id="copy-code" data-code="{{ recipient.invite_code }}" class="btn btn-secondary btn-sm">Copy code</button>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Ask them to create a free CareCircle account, then enter this code under <strong>Join a family circle</strong> on their dashboard.</p>
+            <form method="post" action="{% url 'regenerate_code' recipient.pk %}" class="mt-2" onsubmit="return confirm('Generate a new code? The current code will stop working.');">
+              {% csrf_token %}<button type="submit" class="text-xs font-semibold text-slate-500 hover:text-slate-800 hover:underline">Generate a new code</button>
+            </form>
+          {% else %}
+            <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3.5 text-sm text-slate-600">
+              <p class="font-semibold text-slate-800">Invite family with Family Pro</p>
+              <p class="mt-1 text-xs">Share this circle with siblings or other caregivers so everyone sees the same checklist and notes.</p>
+              <a href="{% url 'billing:upgrade' %}" class="btn btn-primary btn-sm mt-3">Upgrade to Family Pro</a>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card p-5">
+      <h2 class="font-display text-base font-bold">Emergency card</h2>
+      <dl class="mt-3 space-y-2.5 text-sm">
+        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Allergies</dt><dd class="mt-0.5 text-slate-800">{{ recipient.allergies|default:"None recorded" }}</dd></div>
+        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Conditions</dt><dd class="mt-0.5 text-slate-800">{{ recipient.conditions|default:"None recorded" }}</dd></div>
+        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Doctor</dt><dd class="mt-0.5 text-slate-800">{{ recipient.doctor_name|default:"&mdash;" }}{% if recipient.doctor_phone %} &middot; {{ recipient.doctor_phone }}{% endif %}</dd></div>
+        <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Emergency contact</dt><dd class="mt-0.5 text-slate-800">{{ recipient.emergency_contact|default:"&mdash;" }}</dd></div>
+      </dl>
+      {% if pro %}
+        <a href="{% url 'summary_print' recipient.pk %}" class="btn btn-secondary btn-sm mt-4 w-full">Print full doctor summary</a>
+      {% else %}
+        <a href="{% url 'billing:upgrade' %}" class="btn btn-secondary btn-sm mt-4 w-full">Print doctor summary <span class="badge badge-amber">Pro</span></a>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var btn = document.getElementById('copy-code');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var code = btn.getAttribute('data-code') || '';
+      function done() { btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = 'Copy code'; }, 1500); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = code; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  })();
+</script>
+{% endblock %}

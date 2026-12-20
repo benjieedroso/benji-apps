@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Care circles - CareCircle{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Care circles</h1>
+    <p class="mt-1 text-sm text-slate-500">Medications, appointments and handoff notes for the people you look after.</p>
+  </div>
+  <a href="{% url 'recipient_create' %}" class="btn btn-primary">+ New care recipient</a>
+</div>
+
+{% if not pro %}
+  <div class="mt-5 card px-4 py-3.5 sm:px-5">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="text-sm text-slate-600">
+        <strong class="text-slate-900">Free plan:</strong> {{ owned_count }} of {{ limit }} care recipient{{ limit|pluralize }} &middot; up to 3 active medications each.
+        {% if at_limit %}You've reached the recipient limit.{% endif %}
+      </div>
+      <a href="{% url 'billing:upgrade' %}" class="link text-sm whitespace-nowrap">Get Family Pro to invite family &amp; add more &rarr;</a>
+    </div>
+  </div>
+{% endif %}
+
+<div class="mt-8 grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2">
+    {% if recipients %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% for r in recipients %}
+          <div class="card flex flex-col p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  {% if r.user_is_owner %}
+                    <span class="badge badge-brand">Owner</span>
+                  {% else %}
+                    <span class="badge badge-blue">Shared with you</span>
+                  {% endif %}
+                  {% if r.relationship %}<span class="badge badge-slate">{{ r.relationship }}</span>{% endif %}
+                  {% if r.age is not None %}<span class="badge badge-slate">{{ r.age }} yrs</span>{% endif %}
+                </div>
+                <h2 class="mt-2 font-display text-xl font-bold truncate">{{ r.name }}</h2>
+                {% if r.blood_type %}<p class="text-xs text-slate-500">Blood type {{ r.blood_type }}</p>{% endif %}
+              </div>
+              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 font-display text-lg font-extrabold text-brand-700">{{ r.name|first|upper }}</span>
+            </div>
+
+            <div class="mt-4 rounded-xl bg-slate-50 p-3.5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-semibold text-slate-800">Today's medication</span>
+                <span class="text-xs text-slate-500">{{ r.today_given }} of {{ r.today_total }} given</span>
+              </div>
+              <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div class="h-full rounded-full bg-brand-600" style="width: {{ r.today_pct }}%"></div>
+              </div>
+            </div>
+
+            <dl class="mt-3 space-y-1.5 text-sm">
+              <div class="flex justify-between gap-3">
+                <dt class="text-slate-500">Active medications</dt>
+                <dd class="font-medium text-slate-800">{{ r.active_med_count }}</dd>
+              </div>
+              <div class="flex justify-between gap-3">
+                <dt class="text-slate-500">Next appointment</dt>
+                <dd class="text-right font-medium text-slate-800">
+                  {% if r.next_appointment %}{{ r.next_appointment.starts_at|date:"M j, g:i A" }}{% else %}<span class="text-slate-400">None scheduled</span>{% endif %}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-3">
+                <dt class="text-slate-500">People in circle</dt>
+                <dd class="font-medium text-slate-800">{{ r.member_total }}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-4 flex items-center gap-2">
+              <a href="{% url 'recipient_detail' r.pk %}" class="btn btn-primary btn-sm flex-1">Open circle</a>
+              <a href="{% url 'appointment_create' r.pk %}" class="btn btn-secondary btn-sm">+ Appointment</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card p-8 text-center sm:p-10">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-xl font-bold text-brand-700">C</div>
+        <h3 class="mt-4 font-display text-lg font-bold">Who are you caring for?</h3>
+        <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">Create a circle for a parent, spouse or yourself. Track medications with a daily checklist, keep appointments in one place, and leave handoff notes the whole family can read.</p>
+        <a href="{% url 'recipient_create' %}" class="btn btn-primary mt-5">+ Create a care circle</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="space-y-4">
+    <div class="card p-5">
+      <h2 class="font-display text-base font-bold">Join a family circle</h2>
+      <p class="mt-1 text-sm text-slate-500">Got an invite code from the circle owner? Enter it to share their medications, appointments and notes.</p>
+      <form method="post" action="{% url 'invite_join' %}" class="mt-3 flex items-center gap-2">
+        {% csrf_token %}
+        <input type="text" name="code" maxlength="12" required placeholder="e.g. 7F3A9C2E" class="form-input font-mono uppercase tracking-widest" autocapitalize="characters" autocomplete="off">
+        <button type="submit" class="btn btn-secondary">Join</button>
+      </form>
+    </div>
+
+    <div class="card p-5">
+      <h2 class="font-display text-base font-bold">Built for handoffs</h2>
+      <ul class="mt-3 space-y-2.5 text-sm text-slate-600">
+        <li class="flex gap-2"><span class="text-brand-600 font-bold">&#10003;</span><span>One shared checklist for today's doses &mdash; no more &ldquo;did you already give it?&rdquo; messages.</span></li>
+        <li class="flex gap-2"><span class="text-brand-600 font-bold">&#10003;</span><span>Appointments with questions to ask and the doctor's outcome saved after the visit.</span></li>
+        <li class="flex gap-2"><span class="text-brand-600 font-bold">&#10003;</span><span>A dated care log so whoever takes over the next shift knows what happened.</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

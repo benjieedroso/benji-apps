@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Statement - {{ member.name }} - DuesDesk{% endblock %}
+
+{% block content %}
+<div class="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
+  <a href="{% url 'group_detail' member.group_id %}#members" class="text-sm text-slate-500 hover:text-slate-800">&larr; {{ group.name }}</a>
+  <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
+</div>
+
+<div class="mx-auto max-w-4xl space-y-6">
+  <div class="card p-6 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-brand-700">DuesDesk &middot; Member Dues Statement</p>
+        <h1 class="mt-1 font-display text-3xl font-extrabold tracking-tight">{{ member.name }}</h1>
+        <p class="mt-1 text-sm text-slate-600">{{ group.name }}{% if not member.is_active %} &middot; inactive member{% endif %}{% if member.email %} &middot; {{ member.email }}{% endif %}{% if member.phone %} &middot; {{ member.phone }}{% endif %}</p>
+      </div>
+      <div class="text-right text-xs text-slate-500">
+        <p>Statement date</p>
+        <p class="font-semibold text-slate-800">{{ generated_on|date:"F j, Y" }}</p>
+      </div>
+    </div>
+
+    <div class="mt-5 grid gap-3 sm:grid-cols-3">
+      <div class="rounded-xl bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Member since</p>
+        <p class="mt-1 font-display text-lg font-bold text-slate-900">{% if member.joined_on %}{{ member.joined_on|date:"F j, Y" }}{% else %}&mdash;{% endif %}</p>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Regular dues</p>
+        <p class="mt-1 font-display text-lg font-bold text-slate-900">{{ group.currency }} {{ group.dues_amount|floatformat:2 }}</p>
+        <p class="text-xs text-slate-500">{{ group.get_cycle_display|lower }}</p>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
+        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Total paid on record</p>
+        <p class="mt-1 font-display text-lg font-extrabold text-emerald-800">{{ group.currency }} {{ total_paid|floatformat:2 }}</p>
+        <p class="text-xs text-emerald-700">{{ payments|length }} payment{{ payments|length|pluralize }}</p>
+      </div>
+    </div>
+    {% if member.notes %}<p class="mt-4 text-sm text-slate-600"><strong class="text-slate-800">Notes:</strong> {{ member.notes }}</p>{% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">Summary by dues period</h2>
+    {% if period_rows %}
+      <table class="tbl mt-3">
+        <thead>
+          <tr><th>Period</th><th class="!text-right">Paid</th><th class="!text-right">Regular dues</th><th class="!text-right">Balance for period</th></tr>
+        </thead>
+        <tbody>
+          {% for row in period_rows %}
+            <tr>
+              <td class="font-medium text-slate-900">{{ row.period }}</td>
+              <td class="text-right whitespace-nowrap">{{ group.currency }} {{ row.paid|floatformat:2 }}</td>
+              <td class="text-right whitespace-nowrap text-slate-500">{{ group.currency }} {{ group.dues_amount|floatformat:2 }}</td>
+              <td class="text-right whitespace-nowrap font-semibold {% if row.balance %}text-rose-600{% else %}text-emerald-700{% endif %}">{{ group.currency }} {{ row.balance|floatformat:2 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td class="text-right font-semibold">Total paid</td>
+            <td class="text-right font-bold whitespace-nowrap">{{ group.currency }} {{ total_paid|floatformat:2 }}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+      <p class="mt-2 text-xs text-slate-500">Balances compare each period's recorded payments with the group's current regular dues amount. Periods with no payments on record are not listed.</p>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No payments have been recorded for this member yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">Payment history</h2>
+    {% if payments %}
+      <table class="tbl mt-3">
+        <thead>
+          <tr><th>Receipt no</th><th>Date paid</th><th>Period</th><th>Method / reference</th><th class="!text-right">Amount</th><th>Recorded by</th></tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td class="text-xs whitespace-nowrap">{{ p.receipt_no }}</td>
+              <td class="whitespace-nowrap">{{ p.paid_on|date:"M j, Y" }}</td>
+              <td>{{ p.period }}</td>
+              <td>{{ p.get_method_display }}{% if p.reference %}<br><span class="text-xs text-slate-500">Ref: {{ p.reference }}</span>{% endif %}{% if p.notes %}<br><span class="text-xs text-slate-400">{{ p.notes }}</span>{% endif %}</td>
+              <td class="text-right whitespace-nowrap font-semibold">{{ group.currency }} {{ p.amount|floatformat:2 }}</td>
+              <td class="text-xs">{{ p.recorded_by.username|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No payment history.</p>
+    {% endif %}
+  </div>
+
+  <p class="pb-4 text-center text-xs text-slate-400">Generated with DuesDesk on {{ generated_on|date:"F j, Y" }} by {{ group.owner.username }} for {{ group.name }}.</p>
+</div>
+{% endblock %}

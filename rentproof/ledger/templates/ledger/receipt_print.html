@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receipt {{ payment.receipt_no }} - RentProof</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.5; }
+    .toolbar { max-width: 760px; margin: 0 auto; padding: 18px 16px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .toolbar a { color: #475569; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .toolbar button { background: #047857; color: #fff; border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .sheet { max-width: 760px; margin: 16px auto 40px; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px -18px rgba(15,23,42,.35); padding: 40px 44px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 2px solid #0f172a; padding-bottom: 18px; }
+    .brand { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #047857; }
+    h1 { margin: 4px 0 0; font-size: 30px; letter-spacing: -0.02em; }
+    .meta { text-align: right; font-size: 13px; color: #475569; }
+    .meta strong { display: block; color: #0f172a; font-size: 15px; }
+    .amount-box { margin: 26px 0; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+    .amount-box span { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #065f46; }
+    .amount-box strong { font-size: 32px; letter-spacing: -0.02em; color: #064e3b; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; width: 34%; padding: 11px 0; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; vertical-align: top; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
+    td { padding: 11px 0; border-bottom: 1px solid #e2e8f0; vertical-align: top; white-space: pre-line; }
+    .sign { display: flex; gap: 40px; margin-top: 56px; }
+    .sign div { flex: 1; border-top: 1px solid #0f172a; padding-top: 8px; font-size: 12px; color: #475569; }
+    .foot { margin-top: 28px; font-size: 12px; color: #64748b; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none; margin: 0; max-width: none; padding: 24px 8px; border-radius: 0; }
+      .amount-box { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="{% url 'lease_detail' lease.pk %}">&larr; Back to lease</a>
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <div class="sheet">
+    <div class="top">
+      <div>
+        <div class="brand">RentProof &middot; Rent Receipt</div>
+        <h1>Proof of payment</h1>
+      </div>
+      <div class="meta">
+        <strong>{{ payment.receipt_no }}</strong>
+        Receipt no.<br>
+        Issued {{ payment.paid_on|date:"F j, Y" }}
+      </div>
+    </div>
+
+    <div class="amount-box">
+      <span>Amount received</span>
+      <strong>{{ payment.amount|floatformat:2 }}</strong>
+    </div>
+
+    <table>
+      <tr>
+        <th>Received from (tenant)</th>
+        <td>{{ request.user.get_full_name|default:request.user.username }}</td>
+      </tr>
+      <tr>
+        <th>Property / lease</th>
+        <td>{{ lease.label }}{% if lease.address %}
+{{ lease.address }}{% endif %}</td>
+      </tr>
+      <tr>
+        <th>Landlord / agent</th>
+        <td>{{ lease.landlord_name|default:"—" }}{% if lease.landlord_contact %} &middot; {{ lease.landlord_contact }}{% endif %}</td>
+      </tr>
+      <tr>
+        <th>Period covered</th>
+        <td><strong>{{ payment.period }}</strong>{% if payment.due_date %} &middot; due {{ payment.due_date|date:"F j, Y" }}{% endif %}</td>
+      </tr>
+      <tr>
+        <th>Date paid</th>
+        <td>{{ payment.paid_on|date:"F j, Y" }}</td>
+      </tr>
+      <tr>
+        <th>Payment method</th>
+        <td>{{ payment.get_method_display }}</td>
+      </tr>
+      <tr>
+        <th>Reference number</th>
+        <td>{{ payment.reference|default:"—" }}</td>
+      </tr>
+      {% if payment.notes %}
+      <tr>
+        <th>Notes</th>
+        <td>{{ payment.notes }}</td>
+      </tr>
+      {% endif %}
+      <tr>
+        <th>Monthly rent on lease</th>
+        <td>{{ lease.monthly_rent|floatformat:2 }}</td>
+      </tr>
+    </table>
+
+    <div class="sign">
+      <div>Tenant signature</div>
+      <div>Received by (landlord / agent)</div>
+    </div>
+
+    <p class="foot">
+      This receipt records a payment logged by the tenant in RentProof. Keep it with your lease and bank/e-wallet
+      confirmations. Total logged on this lease to date is shown in your RentProof ledger.
+    </p>
+  </div>
+</body>
+</html>

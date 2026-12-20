@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Create account - {{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto card p-6 sm:p-8">
+  <h1 class="font-display text-2xl font-bold">Create your free account</h1>
+  <p class="mt-1 text-sm text-slate-500">{{ APP_TAGLINE }}</p>
+
+  <form method="post" class="mt-6 space-y-4" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm px-3 py-2">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% for field in form %}
+      <div>
+        <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary w-full">Create account</button>
+  </form>
+
+  <p class="mt-5 text-sm text-slate-600 text-center">
+    Already have an account? <a href="{% url 'login' %}" class="font-semibold text-brand-700 hover:underline">Sign in</a>
+  </p>
+</div>
+{% endblock %}

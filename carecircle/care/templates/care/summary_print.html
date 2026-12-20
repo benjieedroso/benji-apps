@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Doctor visit summary - {{ recipient.name }} - CareCircle{% endblock %}
+
+{% block content %}
+<div class="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
+  <a href="{% url 'recipient_detail' recipient.pk %}" class="text-sm text-slate-500 hover:text-slate-800">&larr; Back to {{ recipient.name }}</a>
+  <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
+</div>
+
+<div class="mx-auto max-w-4xl space-y-6">
+  <div class="card p-6 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-brand-700">CareCircle &middot; Doctor Visit Summary</p>
+        <h1 class="mt-1 font-display text-3xl font-extrabold tracking-tight">{{ recipient.name }}</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          {% if recipient.relationship %}{{ recipient.relationship }}{% endif %}
+          {% if recipient.birth_date %}{% if recipient.relationship %} &middot; {% endif %}Born {{ recipient.birth_date|date:"F j, Y" }}{% if recipient.age is not None %} ({{ recipient.age }} yrs){% endif %}{% endif %}
+          {% if recipient.blood_type %} &middot; Blood type {{ recipient.blood_type }}{% endif %}
+        </p>
+      </div>
+      <div class="text-right text-xs text-slate-500">
+        <p>Prepared</p>
+        <p class="font-semibold text-slate-800">{{ generated_on|date:"F j, Y" }}</p>
+      </div>
+    </div>
+
+    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+      <div class="rounded-xl bg-rose-50 p-4 ring-1 ring-rose-100">
+        <p class="text-xs font-semibold uppercase tracking-wide text-rose-700">Allergies</p>
+        <p class="mt-1 whitespace-pre-line text-sm font-medium text-slate-900">{{ recipient.allergies|default:"None recorded" }}</p>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Conditions / diagnoses</p>
+        <p class="mt-1 whitespace-pre-line text-sm text-slate-900">{{ recipient.conditions|default:"None recorded" }}</p>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Main doctor</p>
+        <p class="mt-1 text-sm text-slate-900">{{ recipient.doctor_name|default:"&mdash;" }}{% if recipient.doctor_phone %} &middot; {{ recipient.doctor_phone }}{% endif %}</p>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Emergency contact &amp; pharmacy</p>
+        <p class="mt-1 whitespace-pre-line text-sm text-slate-900">{{ recipient.emergency_contact|default:"&mdash;" }}</p>
+        {% if recipient.pharmacy %}<p class="mt-0.5 text-xs text-slate-600">Pharmacy: {{ recipient.pharmacy }}</p>{% endif %}
+      </div>
+    </div>
+    {% if recipient.notes %}
+      <p class="mt-4 whitespace-pre-line text-sm text-slate-600"><strong class="text-slate-900">Other notes:</strong> {{ recipient.notes }}</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">Current medications</h2>
+    {% if active_meds %}
+      <table class="tbl mt-3">
+        <thead>
+          <tr><th>Medication</th><th>Dose</th><th>Schedule</th><th>Food</th><th>Prescriber</th><th>Taken today?</th></tr>
+        </thead>
+        <tbody>
+          {% for med in active_meds %}
+            <tr>
+              <td class="font-semibold text-slate-900">{{ med.name }}</td>
+              <td>{{ med.dose|default:"&mdash;" }}</td>
+              <td>{{ med.frequency|default:"&mdash;" }}{% if med.time_of_day %}<br><span class="text-xs text-slate-500">{{ med.time_of_day }}</span>{% endif %}</td>
+              <td>{{ med.food_label }}</td>
+              <td>{{ med.prescriber|default:"&mdash;" }}</td>
+              <td>
+                {% if med.today_log %}{% if med.today_log.given %}Given {{ med.today_log.created_at|date:"g:i A" }}{% else %}Skipped / held{% endif %}{% else %}<span class="text-slate-400">Not yet</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No active medications recorded.</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">Upcoming appointments</h2>
+    {% if upcoming %}
+      <ul class="mt-3 space-y-2.5 text-sm">
+        {% for appt in upcoming %}
+          <li class="rounded-xl border border-slate-200 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <strong class="text-slate-900">{{ appt.title }}</strong>
+              <span class="text-slate-600">{{ appt.starts_at|date:"D, M j, Y g:i A" }}</span>
+            </div>
+            {% if appt.doctor or appt.location %}<p class="mt-0.5 text-xs text-slate-500">{% if appt.doctor %}{{ appt.doctor }}{% endif %}{% if appt.doctor and appt.location %} &middot; {% endif %}{% if appt.location %}{{ appt.location }}{% endif %}</p>{% endif %}
+            {% if appt.notes %}<p class="mt-1.5 whitespace-pre-line text-slate-600"><strong class="text-slate-800">Questions:</strong> {{ appt.notes }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No upcoming appointments scheduled.</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">Recent care notes</h2>
+    {% if recent_notes %}
+      <ul class="mt-3 divide-y divide-slate-100 text-sm">
+        {% for note in recent_notes %}
+          <li class="py-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="badge {{ note.badge_class }}">{{ note.get_category_display }}</span>
+              <span class="font-semibold text-slate-700">{{ note.author.username|default:"Removed user" }}</span>
+              <span class="text-slate-400">{{ note.created_at|date:"M j, Y g:i A" }}</span>
+            </div>
+            <p class="mt-1 whitespace-pre-line text-slate-700">{{ note.text }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No care notes yet.</p>
+    {% endif %}
+  </div>
+
+  <p class="pb-4 text-center text-xs text-slate-400">Prepared with CareCircle on {{ generated_on|date:"F j, Y" }} from records entered by the care circle. Bring this to the appointment; it is not an official medical record.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Group report - {{ group.name }} - DuesDesk{% endblock %}
+
+{% block content %}
+<div class="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
+  <a href="{% url 'group_detail' group.pk %}?period={{ period|urlencode }}" class="text-sm text-slate-500 hover:text-slate-800">&larr; {{ group.name }}</a>
+  <div class="flex flex-wrap items-center gap-2">
+    <form method="get" class="flex items-center gap-2">
+      <label for="report-period" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Period</label>
+      <select id="report-period" name="period" class="form-input !w-auto !py-1.5 !text-sm" onchange="this.form.submit()">
+        {% for p in periods %}<option value="{{ p }}" {% if p == period %}selected{% endif %}>{{ p }}</option>{% endfor %}
+      </select>
+      <noscript><button type="submit" class="btn btn-secondary btn-sm">View</button></noscript>
+    </form>
+    <a href="{% url 'export_csv' group.pk %}" class="btn btn-secondary">Export CSV</a>
+    <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="mx-auto max-w-5xl space-y-6">
+  <div class="card p-6 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-brand-700">DuesDesk &middot; Group Dues &amp; Attendance Report</p>
+        <h1 class="mt-1 font-display text-3xl font-extrabold tracking-tight">{{ group.name }}</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Period <strong class="text-slate-900">{{ period }}</strong> &middot; {{ group.get_cycle_display }} dues of {{ group.currency }} {{ group.dues_amount|floatformat:2 }}
+        </p>
+      </div>
+      <div class="text-right text-xs text-slate-500">
+        <p>Prepared by {{ request.user.username }}</p>
+        <p class="font-semibold text-slate-800">{{ generated_on|date:"F j, Y" }}</p>
+      </div>
+    </div>
+
+    <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-xl bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Expected from active</p>
+        <p class="mt-1 font-display text-xl font-extrabold text-slate-900">{{ group.currency }} {{ expected|floatformat:2 }}</p>
+        <p class="text-xs text-slate-500">{{ active_count }} active member{{ active_count|pluralize }}</p>
+      </div>
+      <div class="rounded-xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
+        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Collected this period</p>
+        <p class="mt-1 font-display text-xl font-extrabold text-emerald-800">{{ group.currency }} {{ collected|floatformat:2 }}</p>
+        <p class="text-xs text-emerald-700">{{ period_payments|length }} payment{{ period_payments|length|pluralize }}</p>
+      </div>
+      <div class="rounded-xl bg-rose-50 p-4 ring-1 ring-rose-100">
+        <p class="text-xs font-semibold uppercase tracking-wide text-rose-700">Outstanding from active</p>
+        <p class="mt-1 font-display text-xl font-extrabold text-rose-800">{{ group.currency }} {{ outstanding|floatformat:2 }}</p>
+        <p class="text-xs text-rose-700">{{ partial_count }} partial &middot; {{ unpaid_count }} unpaid</p>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Collection rate</p>
+        <p class="mt-1 font-display text-xl font-extrabold {% if rate >= 100 %}text-emerald-700{% else %}text-slate-900{% endif %}">{{ rate }}%</p>
+        <p class="text-xs text-slate-500">{{ paid_count }} of {{ active_count }} paid in full</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">Member balances &middot; {{ period }}</h2>
+    {% if members_active %}
+      <div class="mt-3 overflow-x-auto">
+        <table class="tbl">
+          <thead>
+            <tr><th>#</th><th>Member</th><th>Contact</th><th>Status</th><th class="!text-right">Paid</th><th class="!text-right">Balance</th></tr>
+          </thead>
+          <tbody>
+            {% for m in members_active %}
+              <tr>
+                <td class="text-slate-400">{{ forloop.counter }}</td>
+                <td class="font-medium text-slate-900">{{ m.name }}</td>
+                <td class="text-xs text-slate-500">{{ m.email }}{% if m.email and m.phone %} &middot; {% endif %}{{ m.phone }}</td>
+                <td><span class="badge {{ m.period_badge_class }}">{{ m.period_status_label }}</span></td>
+                <td class="text-right whitespace-nowrap">{{ group.currency }} {{ m.paid_in_period|floatformat:2 }}</td>
+                <td class="text-right whitespace-nowrap font-semibold {% if m.balance %}text-rose-600{% else %}text-emerald-700{% endif %}">{{ group.currency }} {{ m.balance|floatformat:2 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-right font-semibold">Totals (active members)</td>
+              <td class="text-right font-bold whitespace-nowrap">{{ group.currency }} {{ collected_active|floatformat:2 }}</td>
+              <td class="text-right font-bold whitespace-nowrap">{{ group.currency }} {{ outstanding|floatformat:2 }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No active members.</p>
+    {% endif %}
+
+    {% if members_inactive %}
+      <h3 class="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Inactive members with activity this period</h3>
+      <div class="mt-2 overflow-x-auto">
+        <table class="tbl">
+          <thead><tr><th>Member</th><th>Status</th><th class="!text-right">Paid</th><th class="!text-right">Balance</th></tr></thead>
+          <tbody>
+            {% for m in members_inactive %}
+              {% if m.paid_in_period %}
+                <tr>
+                  <td class="text-slate-700">{{ m.name }}</td>
+                  <td><span class="badge badge-slate">Inactive</span> <span class="badge {{ m.period_badge_class }}">{{ m.period_status_label }}</span></td>
+                  <td class="text-right whitespace-nowrap">{{ group.currency }} {{ m.paid_in_period|floatformat:2 }}</td>
+                  <td class="text-right whitespace-nowrap">{{ group.currency }} {{ m.balance|floatformat:2 }}</td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">Payments received &middot; {{ period }}</h2>
+    {% if period_payments %}
+      <div class="mt-3 overflow-x-auto">
+        <table class="tbl">
+          <thead><tr><th>Receipt no</th><th>Date</th><th>Member</th><th>Method / reference</th><th class="!text-right">Amount</th><th>Recorded by</th></tr></thead>
+          <tbody>
+            {% for p in period_payments %}
+              <tr>
+                <td class="text-xs whitespace-nowrap">{{ p.receipt_no }}</td>
+                <td class="whitespace-nowrap">{{ p.paid_on|date:"M j, Y" }}</td>
+                <td>{{ p.member.name }}</td>
+                <td>{{ p.get_method_display }}{% if p.reference %}<br><span class="text-xs text-slate-500">Ref: {{ p.reference }}</span>{% endif %}{% if p.notes %}<br><span class="text-xs text-slate-400">{{ p.notes }}</span>{% endif %}</td>
+                <td class="text-right whitespace-nowrap font-semibold">{{ group.currency }} {{ p.amount|floatformat:2 }}</td>
+                <td class="text-xs">{{ p.recorded_by.username|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><td colspan="4" class="text-right font-semibold">Total</td><td class="text-right font-bold whitespace-nowrap">{{ group.currency }} {{ collected|floatformat:2 }}</td><td></td></tr>
+          </tfoot>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No payments recorded for this period.</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="font-display text-xl font-bold">Meeting attendance</h2>
+    {% if meetings %}
+      <div class="mt-3 overflow-x-auto">
+        <table class="tbl">
+          <thead><tr><th>Date</th><th>Meeting</th><th class="!text-right">Present</th><th class="!text-right">Absent</th><th class="!text-right">Excused</th><th class="!text-right">Not marked</th><th class="!text-right">Attendance</th></tr></thead>
+          <tbody>
+            {% for meeting in meetings %}
+              <tr>
+                <td class="whitespace-nowrap">{{ meeting.date|date:"M j, Y" }}</td>
+                <td class="font-medium text-slate-900">{{ meeting.title }}{% if meeting.notes %}<br><span class="text-xs font-normal text-slate-500">{{ meeting.notes|truncatechars:90 }}</span>{% endif %}</td>
+                <td class="text-right">{{ meeting.present_count }}</td>
+                <td class="text-right">{{ meeting.absent_count }}</td>
+                <td class="text-right">{{ meeting.excused_count }}</td>
+                <td class="text-right">{{ meeting.unmarked_count }}</td>
+                <td class="text-right font-semibold whitespace-nowrap">{% if meeting.marked_count %}{{ meeting.attendance_pct }}%{% else %}<span class="font-normal text-slate-400">&mdash;</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">Attendance is calculated as members marked present divided by active members ({{ active_count }}).</p>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-500">No meetings recorded for this group.</p>
+    {% endif %}
+  </div>
+
+  <p class="pb-4 text-center text-xs text-slate-400">Generated with DuesDesk on {{ generated_on|date:"F j, Y" }} from records entered by {{ group.owner.username }}.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - DuesDesk{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% if group %}{% url 'group_detail' group.pk %}{% else %}{% url 'home' %}{% endif %}" class="text-sm text-slate-500 hover:text-slate-800">&larr; Back</a>
+  <div class="mt-3 card p-5 sm:p-7">
+    <h1 class="font-display text-2xl font-bold">{{ title }}</h1>
+    <p class="mt-1 text-sm text-slate-500">DuesDesk compares each member's payments for a period against this amount, so pick the regular dues for one cycle.</p>
+
+    <form method="post" class="mt-6 space-y-5" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="label" for="{{ form.name.id_for_label }}">Group name *</label>
+          {{ form.name }}
+          {% for e in form.name.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="{{ form.description.id_for_label }}">Description</label>
+          {{ form.description }}
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 p-4">
+        <h2 class="font-display text-sm font-bold text-slate-800">Dues</h2>
+        <div class="mt-3 grid gap-4 sm:grid-cols-3">
+          <div>
+            <label class="label" for="{{ form.dues_amount.id_for_label }}">Amount per period *</label>
+            {{ form.dues_amount }}
+            {% for e in form.dues_amount.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="label" for="{{ form.currency.id_for_label }}">Currency</label>
+            {{ form.currency }}
+            <p class="help">e.g. PHP, USD, &#8369;</p>
+            {% for e in form.currency.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="label" for="{{ form.cycle.id_for_label }}">Collection cycle</label>
+            {{ form.cycle }}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <a href="{% if group %}{% url 'group_detail' group.pk %}{% else %}{% url 'home' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

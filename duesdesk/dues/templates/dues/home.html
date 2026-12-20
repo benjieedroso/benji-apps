@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}My groups - DuesDesk{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">My groups</h1>
+    <p class="mt-1 text-sm text-slate-500">Collect dues, know who has paid, and keep attendance &mdash; without the spreadsheet chaos.</p>
+  </div>
+  <a href="{% url 'group_create' %}" class="btn btn-primary">+ New group</a>
+</div>
+
+{% if not pro %}
+  <div class="mt-5 card px-4 py-3.5 sm:px-5">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="text-sm text-slate-600">
+        <strong class="text-slate-900">Free plan:</strong> {{ groups|length }} of {{ group_limit }} group{{ group_limit|pluralize }} used &middot; up to 15 members per group.
+        {% if group_limit_reached %}You've reached the group limit.{% endif %}
+      </div>
+      <a href="{% url 'billing:upgrade' %}" class="link text-sm whitespace-nowrap">Upgrade to Pro for unlimited groups &amp; attendance &rarr;</a>
+    </div>
+  </div>
+{% endif %}
+
+<div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+  <div class="card p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Groups</p>
+    <p class="stat-value mt-1.5 text-slate-900">{{ groups|length }}</p>
+    <p class="mt-1 text-xs text-slate-500">you manage</p>
+  </div>
+  <div class="card p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Active members</p>
+    <p class="stat-value mt-1.5 text-slate-900">{{ total_members }}</p>
+    <p class="mt-1 text-xs text-slate-500">across all groups</p>
+  </div>
+  <div class="card p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total dues collected</p>
+    <p class="stat-value mt-1.5 text-slate-900">{{ total_collected|floatformat:2 }}</p>
+    <p class="mt-1 text-xs text-slate-500">all time, all groups</p>
+  </div>
+  <div class="card p-4 sm:p-5">
+    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Plan</p>
+    <p class="stat-value mt-1.5 {% if pro %}text-brand-700{% else %}text-slate-900{% endif %}">{% if pro %}Pro{% else %}Free{% endif %}</p>
+    <p class="mt-1 text-xs text-slate-500">{% if pro %}unlimited groups &amp; reports{% else %}1 group, 15 members{% endif %}</p>
+  </div>
+</div>
+
+<div class="mt-8">
+  {% if groups %}
+    <div class="grid gap-4 md:grid-cols-2">
+      {% for group in groups %}
+        <div class="card flex flex-col p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="badge badge-brand">{{ group.get_cycle_display }}</span>
+                <span class="badge badge-slate">{{ group.active_total }} active member{{ group.active_total|pluralize }}</span>
+              </div>
+              <h2 class="mt-2 font-display text-lg font-bold text-slate-900 truncate">{{ group.name }}</h2>
+              {% if group.description %}<p class="mt-0.5 text-sm text-slate-500 line-clamp-2">{{ group.description }}</p>{% endif %}
+            </div>
+            <a href="{% url 'group_detail' group.pk %}" class="btn btn-primary btn-sm shrink-0">Open</a>
+          </div>
+
+          <dl class="mt-4 grid grid-cols-3 gap-3 rounded-xl bg-slate-50 px-3 py-3 text-sm">
+            <div>
+              <dt class="text-xs text-slate-500">Dues</dt>
+              <dd class="mt-0.5 font-semibold text-slate-900">{{ group.currency }} {{ group.dues_amount|floatformat:2 }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-slate-500">Collected</dt>
+              <dd class="mt-0.5 font-semibold text-slate-900">{{ group.collected_total|floatformat:2 }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-slate-500">Meetings</dt>
+              <dd class="mt-0.5 font-semibold text-slate-900">{{ group.meeting_total }}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <a href="{% url 'payment_create' group.pk %}" class="btn btn-primary btn-sm">+ Record payment</a>
+            <a href="{% url 'member_create' group.pk %}" class="btn btn-secondary btn-sm">+ Member</a>
+            <a href="{% url 'meeting_create' group.pk %}" class="btn btn-secondary btn-sm">+ Meeting</a>
+            <a href="{% url 'group_edit' group.pk %}" class="ml-auto text-xs font-semibold text-slate-500 hover:text-slate-800">Edit</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card p-10 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-xl font-bold text-brand-700">D</div>
+      <h3 class="mt-4 font-display text-lg font-bold">Start with your first group</h3>
+      <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">A homeowners association, church ministry, school club or sports team. Set the dues, add members, and record payments as you collect them &mdash; DuesDesk works out who is paid, partial or unpaid for the period.</p>
+      <a href="{% url 'group_create' %}" class="btn btn-primary mt-5">+ Create your first group</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

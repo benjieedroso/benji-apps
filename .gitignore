@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Local databases
+*.sqlite3
+*.db
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# Virtualenvs
+.venv/
+venv/
+ENV/
+
+# Django generated
+media/
+staticfiles/
+*.log
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

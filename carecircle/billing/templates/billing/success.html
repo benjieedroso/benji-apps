@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Welcome to {{ billing.plan_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto card p-8 text-center">
+  <div class="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 text-xl">&#10003;</div>
+  {% if profile.is_pro %}
+    <h1 class="font-display text-2xl font-bold">
+      {% if profile.is_demo %}Demo upgrade complete{% else %}Payment received{% endif %}
+    </h1>
+    <p class="mt-2 text-slate-600">
+      {% if profile.is_demo %}
+        {{ billing.plan_name }} features are now unlocked on this account. No card was charged.
+      {% else %}
+        {{ billing.plan_name }} is now active on this account. Your receipt and invoice are available from Polar.
+      {% endif %}
+    </p>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <a href="{% url 'home' %}" class="btn btn-primary">Start using {{ billing.plan_name }}</a>
+      <a href="{% url 'billing:upgrade' %}" class="btn btn-secondary">Billing settings</a>
+    </div>
+  {% else %}
+    <h1 class="font-display text-2xl font-bold">Confirming your payment&hellip;</h1>
+    <p class="mt-2 text-slate-600">
+      Polar has not confirmed the payment to this app yet. This usually takes a few seconds &mdash;
+      refresh this page in a moment. You will be upgraded automatically as soon as the webhook arrives.
+    </p>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <a href="{% url 'billing:success' %}" class="btn btn-primary">Refresh</a>
+      <a href="{% url 'home' %}" class="btn btn-secondary">Back to the app</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
