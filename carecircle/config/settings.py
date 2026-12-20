@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'billing',
+    'localai',
     'care',
 ]
 
@@ -100,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.app_info',
                 'billing.context_processors.billing',
+                'localai.context_processors.local_ai',
             ],
         },
     },
@@ -176,3 +178,13 @@ FREE_RECIPIENT_LIMIT = int(os.environ.get('FREE_RECIPIENT_LIMIT', '1'))
 FREE_MED_LIMIT = int(os.environ.get('FREE_MED_LIMIT', '3'))
 
 BILLING_PLAN = {'name': 'Family Pro', 'free_name': 'Free', 'price': '$8.99/mo', 'tagline': 'Coordinate care across the whole family with confidence.', 'free_features': ['1 care recipient', 'Up to 3 active medications', 'Daily dose checklist & appointment calendar', 'Care notes log'], 'pro_features': ['Unlimited care recipients & medications', 'Invite family members to your circle', 'Printable doctor-visit summary', 'Full history of given and skipped doses']}
+
+
+# --- Local AI (offline; talks to a llama.cpp OpenAI-compatible server) ---
+# Runs on the user's own machine. Disabled automatically on Render; start it locally
+# with ai/start-ai.bat (Windows) or ai/start-ai.sh (Linux/macOS).
+AI_ENABLED = env_bool('AI_ENABLED', '0' if os.environ.get('RENDER') else '1')
+AI_BASE_URL = os.environ.get('AI_BASE_URL', 'http://127.0.0.1:8080').strip().rstrip('/')
+AI_MODEL_NAME = os.environ.get('AI_MODEL_NAME', 'qwen2.5-1.5b-instruct')
+AI_MAX_TOKENS = int(os.environ.get('AI_MAX_TOKENS', '220'))
+AI_TIMEOUT = int(os.environ.get('AI_TIMEOUT', '90'))

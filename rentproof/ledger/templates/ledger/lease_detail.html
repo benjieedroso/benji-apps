@@ -86,6 +86,10 @@
   {% endif %}
 </div>
 
+<div class="mt-6">
+  {% include "localai/panel.html" with ai_title="Draft a message to your landlord" ai_subtitle="Uses this lease, your payments and open issues — written offline on this computer." ai_mode="draft" ai_placeholder="Optional: what do you want to say or ask for?" ai_button="Draft message" ai_url_name="ai_draft" ai_object_id=lease.pk ai_note="Written by a small local model. Check the facts and amounts, then edit before sending." %}
+</div>
+
 {# ---------------- Payments ---------------- #}
 <section id="payments" class="mt-8">
   <div class="flex flex-wrap items-center justify-between gap-2">

@@ -1,0 +1,168 @@
+{% if billing.is_pro %}
+  {% if ai_enabled %}
+    <section class="card overflow-hidden" id="ai-panel">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-lg text-violet-700">&#10024;</span>
+          <div>
+            <h2 class="font-display text-lg font-bold">{{ ai_title }}</h2>
+            {% if ai_subtitle %}<p class="text-xs text-slate-500">{{ ai_subtitle }}</p>{% endif %}
+          </div>
+        </div>
+        <span class="badge badge-slate" title="Runs on this computer - no data leaves it">Offline AI</span>
+      </div>
+
+      <div class="p-5">
+        <form id="ai-form" class="space-y-3">
+          {% if ai_mode == 'ask' %}
+            <label for="ai-input" class="sr-only">{{ ai_placeholder }}</label>
+            <textarea id="ai-input" class="form-input" rows="2" maxlength="600" placeholder="{{ ai_placeholder }}"></textarea>
+          {% else %}
+            <label for="ai-input" class="label">{{ ai_extra_label|default:"Anything specific to include? (optional)" }}</label>
+            <textarea id="ai-input" class="form-input" rows="2" maxlength="600" placeholder="{{ ai_placeholder }}"></textarea>
+          {% endif %}
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" id="ai-button" class="btn btn-primary btn-sm">{{ ai_button }}</button>
+            <button type="button" id="ai-clear" class="btn btn-secondary btn-sm hidden">Clear</button>
+            <span class="text-xs text-slate-400">Runs fully offline on this machine &middot; no data leaves it</span>
+          </div>
+        </form>
+
+        <div id="ai-error" class="mt-3 hidden rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert"></div>
+
+        <div id="ai-output-wrap" class="mt-4 hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">AI draft</span>
+            <button type="button" id="ai-copy" class="text-xs font-semibold text-brand-700 hover:underline">Copy</button>
+          </div>
+          <div id="ai-output" class="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800"></div>
+          <p class="mt-3 text-[11px] text-slate-400">{{ ai_note|default:"Written by a small local model. Check it against your records and edit before sending or acting on it." }}</p>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var form = document.getElementById('ai-form');
+        if (!form) return;
+        var input = document.getElementById('ai-input');
+        var button = document.getElementById('ai-button');
+        var clearBtn = document.getElementById('ai-clear');
+        var errorBox = document.getElementById('ai-error');
+        var wrap = document.getElementById('ai-output-wrap');
+        var output = document.getElementById('ai-output');
+        var copyBtn = document.getElementById('ai-copy');
+        var buttonLabel = '{{ ai_button|escapejs }}';
+        var csrf = '{{ csrf_token }}';
+        var objectId = {{ ai_object_id|default:"null" }};
+
+        function showError(message) {
+          errorBox.textContent = message;
+          errorBox.classList.remove('hidden');
+        }
+
+        function hideError() { errorBox.classList.add('hidden'); }
+
+        form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          var text = (input.value || '').trim();
+          {% if ai_mode == 'ask' %}
+          if (!text) { showError('Type a question first.'); return; }
+          {% endif %}
+          hideError();
+          wrap.classList.remove('hidden');
+          clearBtn.classList.add('hidden');
+          output.textContent = '';
+          button.disabled = true;
+          button.textContent = 'Thinking\u2026';
+
+          try {
+            var response = await fetch('{% url ai_url_name %}', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+              body: JSON.stringify({ object_id: objectId, input: text })
+            });
+            if (!response.ok) {
+              var detail = await response.json().catch(function () { return {}; });
+              throw new Error(detail.error || 'The local AI is not available right now.');
+            }
+            var reader = response.body.getReader();
+            var decoder = new TextDecoder();
+            var full = '';
+            while (true) {
+              var chunk = await reader.read();
+              if (chunk.done) break;
+              full += decoder.decode(chunk.value, { stream: true });
+              output.textContent = full;
+            }
+            output.textContent = full.trim();
+            if (!output.textContent) {
+              throw new Error('The local model returned an empty answer. Try again.');
+            }
+            clearBtn.classList.remove('hidden');
+          } catch (error) {
+            wrap.classList.add('hidden');
+            showError(error.message);
+          } finally {
+            button.disabled = false;
+            button.textContent = buttonLabel;
+          }
+        });
+
+        clearBtn.addEventListener('click', function () {
+          wrap.classList.add('hidden');
+          output.textContent = '';
+          input.value = '';
+          hideError();
+          clearBtn.classList.add('hidden');
+        });
+
+        copyBtn.addEventListener('click', function () {
+          var text = output.textContent || '';
+          if (!text) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text);
+          } else {
+            var area = document.createElement('textarea');
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            document.body.removeChild(area);
+          }
+          copyBtn.textContent = 'Copied';
+          setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+        });
+      })();
+    </script>
+  {% else %}
+    <section class="card p-5">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-lg text-violet-700">&#10024;</span>
+        <div>
+          <h2 class="font-display text-lg font-bold">{{ ai_title }}</h2>
+          <p class="text-xs text-slate-500">Offline AI is turned off on this deployment.</p>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% else %}
+  <section class="card overflow-hidden" id="ai-panel">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-lg text-violet-700">&#10024;</span>
+        <div>
+          <h2 class="font-display text-lg font-bold">{{ ai_title }} <span class="badge badge-amber ml-1">Pro</span></h2>
+          <p class="text-xs text-slate-500">{{ ai_subtitle }}</p>
+        </div>
+      </div>
+      <span class="badge badge-slate">Offline AI</span>
+    </div>
+    <div class="p-5">
+      <p class="text-sm text-slate-600">
+        {{ ai_locked_text|default:"This AI helper runs entirely on your own computer and is included with Pro. Upgrade to unlock it." }}
+      </p>
+      <a href="{% url 'billing:upgrade' %}" class="btn btn-primary btn-sm mt-3">Unlock with Pro</a>
+    </div>
+  </section>
+{% endif %}

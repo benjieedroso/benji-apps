@@ -40,6 +40,10 @@
     {% if member.notes %}<p class="mt-4 text-sm text-slate-600"><strong class="text-slate-800">Notes:</strong> {{ member.notes }}</p>{% endif %}
   </div>
 
+  <div class="no-print">
+    {% include "localai/panel.html" with ai_title="Draft a payment reminder" ai_subtitle="A friendly reminder message for {{ member.name }} — generated offline from this statement." ai_mode="draft" ai_placeholder="Optional: anything to mention in the reminder?" ai_button="Draft reminder" ai_url_name="ai_reminder" ai_object_id=member.pk ai_note="Written by a small local model. Check the amounts against the statement before sending." %}
+  </div>
+
   <div class="card p-6 sm:p-8">
     <h2 class="font-display text-xl font-bold">Summary by dues period</h2>
     {% if period_rows %}

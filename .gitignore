@@ -28,3 +28,8 @@ staticfiles/
 Thumbs.db
 .vscode/
 .idea/
+
+# Offline AI binaries / model weights (installed under ~/ai)
+ai/models/
+ai/llama.cpp/
+*.gguf

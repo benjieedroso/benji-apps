@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'billing',
+    'localai',
     'vault',
 ]
 
@@ -100,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.app_info',
                 'billing.context_processors.billing',
+                'localai.context_processors.local_ai',
             ],
         },
     },
@@ -175,3 +177,13 @@ POLAR_WEBHOOK_TOLERANCE = int(os.environ.get('POLAR_WEBHOOK_TOLERANCE', '300'))
 FREE_ITEM_LIMIT = int(os.environ.get('FREE_ITEM_LIMIT', '8'))
 
 BILLING_PLAN = {'name': 'Pro', 'free_name': 'Free', 'price': '$4.99/mo', 'tagline': 'Never lose money on a warranty or return window again.', 'free_features': ['Track up to 8 items', 'Warranty & return-window countdowns', 'Claim details (store, serial number, receipt reference)', 'Expiring-soon dashboard'], 'pro_features': ['Unlimited items', 'Receipt photo uploads stored with each item', 'CSV export of your whole vault', 'Priority email support']}
+
+
+# --- Local AI (offline; talks to a llama.cpp OpenAI-compatible server) ---
+# Runs on the user's own machine. Disabled automatically on Render; start it locally
+# with ai/start-ai.bat (Windows) or ai/start-ai.sh (Linux/macOS).
+AI_ENABLED = env_bool('AI_ENABLED', '0' if os.environ.get('RENDER') else '1')
+AI_BASE_URL = os.environ.get('AI_BASE_URL', 'http://127.0.0.1:8080').strip().rstrip('/')
+AI_MODEL_NAME = os.environ.get('AI_MODEL_NAME', 'qwen2.5-1.5b-instruct')
+AI_MAX_TOKENS = int(os.environ.get('AI_MAX_TOKENS', '220'))
+AI_TIMEOUT = int(os.environ.get('AI_TIMEOUT', '90'))

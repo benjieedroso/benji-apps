@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'billing',
+    'localai',
     'dues',
 ]
 
@@ -100,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.app_info',
                 'billing.context_processors.billing',
+                'localai.context_processors.local_ai',
             ],
         },
     },
@@ -176,3 +178,13 @@ FREE_GROUP_LIMIT = int(os.environ.get('FREE_GROUP_LIMIT', '1'))
 FREE_MEMBER_LIMIT = int(os.environ.get('FREE_MEMBER_LIMIT', '15'))
 
 BILLING_PLAN = {'name': 'Pro', 'free_name': 'Free', 'price': '$12/mo', 'tagline': 'Run dues and attendance like a well-organised treasurer.', 'free_features': ['1 group', 'Up to 15 members', 'Dues collection tracking per period', 'Outstanding balance list'], 'pro_features': ['Unlimited groups & members', 'Meeting attendance check-in', 'Printable member statements & group reports', 'CSV export of payments']}
+
+
+# --- Local AI (offline; talks to a llama.cpp OpenAI-compatible server) ---
+# Runs on the user's own machine. Disabled automatically on Render; start it locally
+# with ai/start-ai.bat (Windows) or ai/start-ai.sh (Linux/macOS).
+AI_ENABLED = env_bool('AI_ENABLED', '0' if os.environ.get('RENDER') else '1')
+AI_BASE_URL = os.environ.get('AI_BASE_URL', 'http://127.0.0.1:8080').strip().rstrip('/')
+AI_MODEL_NAME = os.environ.get('AI_MODEL_NAME', 'qwen2.5-1.5b-instruct')
+AI_MAX_TOKENS = int(os.environ.get('AI_MAX_TOKENS', '220'))
+AI_TIMEOUT = int(os.environ.get('AI_TIMEOUT', '90'))

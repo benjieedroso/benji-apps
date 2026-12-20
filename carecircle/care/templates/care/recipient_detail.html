@@ -63,6 +63,10 @@
   {% endif %}
 </div>
 
+<div class="mt-6">
+  {% include "localai/panel.html" with ai_title="Today's care briefing" ai_subtitle="Turn meds, doses, appointments and notes into a short briefing — generated offline on this computer." ai_mode="draft" ai_placeholder="Optional: what should the briefing focus on?" ai_button="Write briefing" ai_url_name="ai_brief" ai_object_id=recipient.pk ai_note="Written by a small local model. Check it against the care record and do not use it as medical advice." %}
+</div>
+
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   {# ================= MAIN COLUMN ================= #}
   <div class="space-y-6 lg:col-span-2">

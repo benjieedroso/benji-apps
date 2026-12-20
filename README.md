@@ -25,7 +25,8 @@ apps/
 ├── render.yaml          # Render Blueprint: 4 web services + 4 Postgres databases
 ├── DEPLOY.md            # Step-by-step deploy on Render
 ├── LAUNCH_GUIDE.md      # Step-by-step Polar.sh setup to accept real payments
-├── _kit/                # Source copies of the shared billing/ + accounts/ apps (reference)
+├── ai/                  # Offline AI launcher (start-ai.bat / start-ai.sh) + model notes
+├── _kit/                # Source copies of the shared billing/ + localai/ + accounts/ apps (reference)
 ├── warrantyvault/  (app: vault,  templates/vault/)
 ├── rentproof/      (app: ledger, templates/ledger/)
 ├── carecircle/     (app: care,    templates/care/)
@@ -71,22 +72,44 @@ Copy `.env.example` to `.env` (loaded automatically; real env vars win).
 | `POLAR_SERVER` | `production` | `sandbox` for Polar sandbox |
 | `FREE_ITEM_LIMIT` / `FREE_LEASE_LIMIT` / `FREE_PAYMENT_LIMIT` / `FREE_RECIPIENT_LIMIT` / `FREE_MED_LIMIT` / `FREE_GROUP_LIMIT` / `FREE_MEMBER_LIMIT` | 8 / 1 / 6 / 1 / 3 / 1 / 15 | Tune each app's free limits without code changes |
 | `MEDIA_ROOT` | `<app>/media` | Where receipt / evidence uploads are stored (set to a persistent disk path on Render, see `DEPLOY.md`) |
+| `AI_ENABLED` | `1` locally, `0` on Render | Offline AI panels on/off |
+| `AI_BASE_URL` | `http://127.0.0.1:8080` | Local llama.cpp server (start with `ai/start-ai.bat`) |
+| `AI_MODEL_NAME` / `AI_MAX_TOKENS` / `AI_TIMEOUT` | `qwen2.5-1.5b-instruct` / `220` / `90` | Model label, answer length cap, request timeout |
+
+## Offline AI (Pro feature, runs on your own computer)
+
+Each app has a `localai/` app that talks to a small local model served by
+[llama.cpp](https://github.com/ggml-org/llama.cpp) at `http://127.0.0.1:8080` — **no API key, no cloud,
+no data leaves the machine**. Answers stream in as the model writes them.
+
+| App | AI helper | Where it appears |
+|-----|-----------|------------------|
+| WarrantyVault | *Ask your vault* — questions about warranties, return windows, receipts, claim contacts | Dashboard |
+| RentProof | *Draft a message to your landlord* — from lease terms, payments and open issues | Lease page |
+| CareCircle | *Today's care briefing* — meds, dose check-offs, appointments, notes | Recipient page |
+| DuesDesk | *Draft a payment reminder* and *AI treasurer update* — from real balances & attendance | Member statement, group page |
+| OncoSync | *AI handover summary* — facts only summary of a case record | Case page |
+
+Installed on this PC under `C:\Users\benji\ai\` (`llama.cpp\` Windows CPU build + `models\qwen2.5-1.5b-instruct-q4_k_m.gguf`,
+~1.1 GB, ~1.2 GB RAM, ~0.5–4 s answers). Start it with `ai\start-ai.bat` (see `ai/README.md`); if it is
+not running the panel shows a friendly "not running" note instead of failing. Free users see an
+Upgrade prompt; Pro users get the live panel. On Render `AI_ENABLED` is off by default.
 
 ## Tests
 
 ```bash
-cd C:\Users\benji\apps\warrantyvault && python manage.py test    # 21 tests
-cd C:\Users\benji\apps\rentproof     && python manage.py test    # 21 tests
-cd C:\Users\benji\apps\carecircle    && python manage.py test    # 23 tests
-cd C:\Users\benji\apps\duesdesk      && python manage.py test    # 23 tests
+cd C:\Users\benji\apps\warrantyvault && python manage.py test    # 26 tests
+cd C:\Users\benji\apps\rentproof     && python manage.py test    # 26 tests
+cd C:\Users\benji\apps\carecircle    && python manage.py test    # 28 tests
+cd C:\Users\benji\apps\duesdesk      && python manage.py test    # 29 tests
 
 # OncoSync (needs a database; sqlite in-memory is enough for tests)
 cd C:\Users\benji\oncosync
 set DATABASE_URL=sqlite:///:memory:
-python manage.py test                                            # 14 tests
+python manage.py test                                            # 18 tests
 ```
 
-The suites cover auth, CRUD, every free-limit gate and Pro gate, demo upgrade/unlock, owner isolation, CSV exports, print views, upload gating and (for OncoSync) webhook signature rejection.
+The suites cover auth, CRUD, every free-limit gate and Pro gate, demo upgrade/unlock, owner isolation, CSV exports, print views, upload gating, the offline AI panels/endpoints (Pro gate, streaming, graceful "not running" message) and (for OncoSync) webhook signature rejection.
 
 ## Billing design (shared `billing` app)
 

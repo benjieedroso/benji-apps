@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'billing',
+    'localai',
     'ledger',
 ]
 
@@ -100,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'config.context_processors.app_info',
                 'billing.context_processors.billing',
+                'localai.context_processors.local_ai',
             ],
         },
     },
@@ -176,3 +178,13 @@ FREE_LEASE_LIMIT = int(os.environ.get('FREE_LEASE_LIMIT', '1'))
 FREE_PAYMENT_LIMIT = int(os.environ.get('FREE_PAYMENT_LIMIT', '6'))
 
 BILLING_PLAN = {'name': 'Pro', 'free_name': 'Free', 'price': '$4.99/mo', 'tagline': 'Protect your deposit and prove every payment.', 'free_features': ['1 lease', 'Up to 6 rent payments logged', 'Maintenance & issue log', 'Printable payment receipts'], 'pro_features': ['Unlimited leases & payments', 'Photo evidence for move-in / move-out condition', 'Printable Proof Pack (full tenancy record)', 'CSV export of your ledger']}
+
+
+# --- Local AI (offline; talks to a llama.cpp OpenAI-compatible server) ---
+# Runs on the user's own machine. Disabled automatically on Render; start it locally
+# with ai/start-ai.bat (Windows) or ai/start-ai.sh (Linux/macOS).
+AI_ENABLED = env_bool('AI_ENABLED', '0' if os.environ.get('RENDER') else '1')
+AI_BASE_URL = os.environ.get('AI_BASE_URL', 'http://127.0.0.1:8080').strip().rstrip('/')
+AI_MODEL_NAME = os.environ.get('AI_MODEL_NAME', 'qwen2.5-1.5b-instruct')
+AI_MAX_TOKENS = int(os.environ.get('AI_MAX_TOKENS', '220'))
+AI_TIMEOUT = int(os.environ.get('AI_TIMEOUT', '90'))

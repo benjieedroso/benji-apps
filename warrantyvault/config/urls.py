@@ -23,6 +23,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('billing/', include('billing.urls')),
     re_path(r'^media/(?P<path>.*)$', protected_media, name='protected_media'),
+    path('ai/', include('localai.urls')),
     path('', include('vault.urls')),
 ]
 

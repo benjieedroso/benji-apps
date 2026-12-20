@@ -14,6 +14,7 @@ urlpatterns = [
     path('healthz/', healthz, name='healthz'),
     path('accounts/', include('accounts.urls')),
     path('billing/', include('billing.urls')),
+    path('ai/', include('localai.urls')),
     path('', include('care.urls')),
 ]
 

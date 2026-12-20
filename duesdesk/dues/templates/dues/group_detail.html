@@ -50,6 +50,10 @@
   {% endif %}
 </div>
 
+<div class="mt-6">
+  {% include "localai/panel.html" with ai_title="AI treasurer update" ai_subtitle="Draft a status update from this period's dues and attendance — generated offline." ai_mode="draft" ai_placeholder="Optional: anything to highlight in the update?" ai_button="Write update" ai_url_name="ai_summary" ai_object_id=group.pk ai_note="Written by a small local model from the figures shown on this page. Check the numbers before posting." %}
+</div>
+
 {# ---------------- Period summary ---------------- #}
 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
   <div>
